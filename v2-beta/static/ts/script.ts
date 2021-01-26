@@ -2,7 +2,7 @@ import { View } from './view.js';
 
 class HomeView extends View{
     start(){
-
+        this._ContentPlacement();
     }
 }
 

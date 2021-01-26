@@ -18,6 +18,7 @@ var HomeView = /** @class */ (function (_super) {
         return _super !== null && _super.apply(this, arguments) || this;
     }
     HomeView.prototype.start = function () {
+        this._ContentPlacement();
     };
     return HomeView;
 }(View));
