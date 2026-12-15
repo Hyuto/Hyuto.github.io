@@ -41,11 +41,16 @@ test.describe("Phase 4 pages & interactive flows", () => {
     await page.getByRole("button", { name: "EN", exact: true }).click();
     await expect(page).toHaveURL(/\?lang=en$/);
 
-    // Translated post should show its EN title and link to /blog/bdc-satria-data-2021/en/
+    // Translated post should show its EN description and link to /blog/bdc-satria-data-2021/en/
     const enLink = page.getByRole("link", {
-      name: /Gender Classification & Age Detection - BDC Satria Data 2021 \(EN Fixture\)/,
+      name: "Gender Classification & Age Detection - BDC Satria Data 2021",
     });
     await expect(enLink).toHaveAttribute("href", "/blog/bdc-satria-data-2021/en/");
+    await expect(
+      page.getByText(
+        "Gender Classification and Age Detection in the Big Data Competition - Satria Data 2021",
+      ),
+    ).toBeVisible();
 
     // Visiting / without query should restore remembered ?lang=en
     await page.goto("/");

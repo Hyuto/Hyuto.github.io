@@ -73,10 +73,16 @@ test.describe("MDX content rendering", () => {
     });
   }
 
-  test("renders KaTeX math and shared image in the EN fixture translation", async ({ page }) => {
-    await page.goto("/blog/bdc-satria-data-2021/en/");
+  test("renders KaTeX math on math posts and shared images on the EN translation", async ({
+    page,
+  }) => {
+    await page.goto("/blog/cnn-keras-cv-0-996-tpu/");
     await expect(page.locator(".katex").first()).toBeVisible();
-    const img = page.locator("article img").first();
+
+    await page.goto("/blog/bdc-satria-data-2021/en/");
+    await expect(page.getByRole("heading", { name: "Conclusion" })).toBeVisible();
+    const img = page.locator("article img[src*='arsitektur-model-gender']").first();
+    await img.scrollIntoViewIfNeeded();
     await expect(img).toBeVisible();
     const naturalWidth = await img.evaluate((el: HTMLImageElement) => el.naturalWidth);
     expect(naturalWidth).toBeGreaterThan(0);

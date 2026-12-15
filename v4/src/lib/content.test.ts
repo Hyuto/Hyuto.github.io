@@ -21,7 +21,7 @@ describe("content queries", () => {
     expect(allEntries[0]?.slug).toBe("yolov5-tfjs");
   });
 
-  it("resolves original posts and the fixture EN translation", () => {
+  it("resolves original posts and the EN translation", () => {
     const original = getPost("bdc-satria-data-2021");
     expect(original?.locale).toBe("id");
     expect(original?.isTranslation).toBe(false);
