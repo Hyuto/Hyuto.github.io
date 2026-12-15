@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "gatsby-dev",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": ["--cwd", "v3-beta", "start"],
+      "port": 8000
+    }
+  ]
+}

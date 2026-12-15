@@ -4,7 +4,7 @@
   "description": "Repo for Hyuto's Blog",
   "main": "index.js",
   "scripts": {
-    "deploy": "gh-pages -d build"
+    "deploy": "gh-pages -d build --no-history"
   },
   "repository": {
     "type": "git",

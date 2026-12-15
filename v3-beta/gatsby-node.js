@@ -100,3 +100,10 @@ exports.createSchemaCustomization = ({ actions }) => {
     }
   `);
 };
+
+// Don't emit source maps in production builds: they bloat the gh-pages deploy and expose sources.
+exports.onCreateWebpackConfig = ({ stage, actions }) => {
+  if (stage === `build-javascript`) {
+    actions.setWebpackConfig({ devtool: false });
+  }
+};
