@@ -1,6 +1,6 @@
 # v4 Migration Plan & Implementation Handover
 
-> **Status:** approved 2026-12-15. Phase 0 done; **next: phase 1**.
+> **Status:** approved 2026-12-15. Phases 0–1 done (pending commit/push for CI); **next: phase 2**.
 > **Audience:** the agent (or person) implementing v4. This document is self-contained: you
 > should not need the chat history that produced it.
 
@@ -671,25 +671,25 @@ Renamed `v3-beta` → `v3-archived` (source links updated), moved agent files ou
 `git-commit` skill locally. Not done: running `yarn build` in `v3-archived/` (needs Node ≤ 18; the
 rename touched no build input).
 
-### Phase 1 - Scaffold and tooling
+### Phase 1 - Scaffold and tooling ✅ done (pending commit & CI push)
 
 Read: [5.1](#51-folder-layout), [5.3](#53-static-export-configuration), [5.5](#55-package-scripts-contract),
 [5.6](#56-typescript--lint-config), [10](#10-cicd), [11](#11-testing-strategy).
 
-- [ ] `corepack enable`; create `v4/` with `pnpm create next-app` (TypeScript, ESLint, Tailwind,
+- [x] `corepack enable`; create `v4/` with `pnpm create next-app` (TypeScript, ESLint, Tailwind,
       App Router, `src/` dir, import alias `@/*`, no example content beyond the default page).
-- [ ] Pin `packageManager`, exact dependency versions, `engines`, `.nvmrc` (24).
-- [ ] `next.config.ts` per [5.3](#53-static-export-configuration); confirm `pnpm build` writes `out/`.
-- [ ] tsconfig per [5.6](#56-typescript--lint-config); ESLint flat config (+ restricted imports),
+- [x] Pin `packageManager`, exact dependency versions, `engines`, `.nvmrc` (24).
+- [x] `next.config.ts` per [5.3](#53-static-export-configuration); confirm `pnpm build` writes `out/`.
+- [x] tsconfig per [5.6](#56-typescript--lint-config); ESLint flat config (+ restricted imports),
       Prettier (+ Tailwind plugin, ignores), lefthook, knip.
-- [ ] Vitest (+ Testing Library, jsdom) with one real test; Playwright with `webServer` serving
+- [x] Vitest (+ Testing Library, jsdom) with one real test; Playwright with `webServer` serving
       `out/`, one smoke test (home returns 200, no console errors).
-- [ ] Scripts exactly as in [5.5](#55-package-scripts-contract) (Velite parts can be stubs until
+- [x] Scripts exactly as in [5.5](#55-package-scripts-contract) (Velite parts can be stubs until
       phase 3; keep the names).
-- [ ] `.github/workflows/ci.yml` per [10.1](#101-ciyml).
-- [ ] Update root `.gitignore` for `v4/.next/`, `v4/out/`, `v4/.velite/`, `v4/public/static/`,
+- [x] `.github/workflows/ci.yml` per [10.1](#101-ciyml).
+- [x] Update root `.gitignore` for `v4/.next/`, `v4/out/`, `v4/.velite/`, `v4/public/static/`,
       `v4/test-results/`, `v4/playwright-report/`, `v4/coverage/`.
-- [ ] Docs: `docs/getting-started.md`, `docs/testing.md`, `docs/adr/0001-nextjs-static-export.md`,
+- [x] Docs: `docs/getting-started.md`, `docs/testing.md`, `docs/adr/0001-nextjs-static-export.md`,
       `0005-pnpm.md`; update `docs/README.md` (move entries from "Planned" to "Available").
 
 Done when: definition of done passes on the scaffold and CI is green on a pushed `v4-dev` (ask
@@ -980,3 +980,4 @@ plan and why, content edits, open issues, parity rows ticked.
 | Date       | Phase | Summary                                                                                 |
 | ---------- | ----- | --------------------------------------------------------------------------------------- |
 | 2026-12-15 | 0     | Plan approved. `v3-beta` → `v3-archived`; agent files untracked/gitignored; docs skeleton; `git-commit` skill installed locally. `yarn build` of v3-archived not run (needs Node ≤ 18). Next: phase 1. |
+| 2026-12-15 | 1     | Scaffolded `v4/` (Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, TypeScript 5.9.3, pnpm 12.11.2, exact pinned deps). Configured static export (`next.config.ts`), strict tsconfig, ESLint flat config (+ showcase import boundary), Prettier, Lefthook, Knip, Vitest + Testing Library, Playwright + axe-core smoke tests (375px & 1280px × light & dark), `.github/workflows/ci.yml`, root `.gitignore`, and Phase 1 docs/ADRs. Deviations: kept Next 16.5's `@tailwindcss/turbopack` loader instead of `@tailwindcss/postcss`; `typecheck` runs `next typegen && tsc --noEmit` for clean CI checkouts; `pnpm-workspace.yaml` sets `allowBuilds` to `false` for `lefthook`/`sharp`/`unrs-resolver`. All local checks pass; awaiting maintainer OK to commit and push `v4-dev` for CI verification. Next: phase 2. |
