@@ -41,6 +41,11 @@ test.describe("MDX content rendering", () => {
       await expect(page.locator("article pre").first()).toBeVisible();
 
       if (route.expectCharts) {
+        const chartFrames = page.locator("article [data-mdx-chart]");
+        await expect(chartFrames).toHaveCount(2);
+        for (let i = 0; i < 2; i += 1) {
+          await chartFrames.nth(i).scrollIntoViewIfNeeded();
+        }
         await expect(page.locator("article canvas")).toHaveCount(2);
       }
 

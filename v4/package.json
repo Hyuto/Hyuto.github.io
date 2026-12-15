@@ -20,6 +20,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "analyze": "velite build --clean && cross-env ANALYZE=true next build",
+    "parity": "node scripts/check-parity.mjs",
     "knip": "knip"
   },
   "dependencies": {

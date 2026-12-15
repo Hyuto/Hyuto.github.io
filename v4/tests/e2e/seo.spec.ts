@@ -57,7 +57,9 @@ test.describe("Feeds, SEO metadata, and static manifests", () => {
     expect(jsonLd.inLanguage).toBe("id");
     expect(jsonLd.headline).toContain("BDC Satria Data 2021");
 
-    const html = await page.content();
-    expect(html).toContain("G-L2769CGXGX");
+    await expect(async () => {
+      await page.evaluate(() => window.dispatchEvent(new Event("pointerdown")));
+      await expect(page.locator('script[src*="G-L2769CGXGX"]')).toHaveCount(1);
+    }).toPass({ timeout: 10_000 });
   });
 });
