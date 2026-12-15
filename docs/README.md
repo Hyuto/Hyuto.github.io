@@ -8,18 +8,18 @@ the task needs them. (AI agents get a short local `AGENTS.md`, not committed, th
 | Doc                                              | Read when                                                   |
 | ------------------------------------------------ | ----------------------------------------------------------- |
 | [conventions.md](conventions.md)                 | Writing code, docs, or content; translating; committing     |
-| [plans/v4-migration.md](plans/v4-migration.md)   | Working on v4: architecture, bilingual model, phases, parity checklist |
+| [plans/v4-migration.md](plans/v4-migration.md)   | Implementing v4: handover doc with rules, specs, phases, parity checklist, progress log |
 | [legacy/v3.md](legacy/v3.md)                     | Reading or (when asked) changing `v3-archived/`, or checking v3 behaviour for parity |
 
 ## Planned
 
-Written as v4 is built (see the plan, [section 9.2](plans/v4-migration.md#92-docs-layout)).
+Written as v4 is built (see the plan, [section 14](plans/v4-migration.md#14-documentation)).
 Until a page exists, the matching section of the migration plan is the reference.
 
 | Doc                                  | Covers                                                        | Phase |
 | ------------------------------------ | ------------------------------------------------------------- | ----- |
 | `getting-started.md`                 | Node, Corepack/pnpm, dev/build/test commands                  | 1     |
-| `architecture.md`                    | Folder layout, server/client boundary, content layer          | 1-3   |
+| `architecture.md`                    | Folder layout, server/client boundary, content layer          | 1-5   |
 | `testing.md`                         | Vitest, Playwright, axe                                       | 1     |
 | `styling-and-theming.md`             | Tokens, dark mode, `ui/` components, mobile rules             | 2     |
 | `content/writing-blog-posts.md`      | Frontmatter, MDX features, images, components, MDX v3 rules   | 3     |

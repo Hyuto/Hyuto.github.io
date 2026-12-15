@@ -1,433 +1,982 @@
-# v3 → v4 Migration Plan
+# v4 Migration Plan & Implementation Handover
 
-> Status: **approved** (all open decisions confirmed on 2026-12-15). Phase 0 in progress.
-> Created: 2026-12-15 · Last updated: 2026-12-15
+> **Status:** approved 2026-12-15. Phase 0 done; **next: phase 1**.
+> **Audience:** the agent (or person) implementing v4. This document is self-contained: you
+> should not need the chat history that produced it.
 
-## 1. Decisions at a glance
+## Contents
 
-| #   | Requirement                 | Decision                                                                                       |
-| --- | --------------------------- | ---------------------------------------------------------------------------------------------- |
-| 1   | Archive v3                  | `git mv v3-beta v3-archived` (does not affect the live site, which is served from `gh-pages`)  |
-| 2   | v4 folder name              | **`v4/`** (rationale below)                                                                    |
-| 3   | Stack                       | Next.js (App Router, latest stable) + React 19 + Tailwind CSS v4 + TypeScript                  |
-| 4   | UI concept                  | Same as v3 (single-column blog, serif body, Montserrat headings), rebuilt mobile-first        |
-| 5   | GitHub Pages friendly       | `output: "export"` (static HTML), `trailingSlash: true`, deployed with GitHub Actions          |
-| 6   | Feature parity with v3      | Checklist in [section 5](#5-v3--v4-parity-checklist); must be green before cutover             |
-| 7   | Senior-level code           | Strict TS, typed and validated content layer, clear server/client boundary, CI, tests         |
-| 8   | Light & dark mode           | `next-themes` + CSS-variable design tokens + Tailwind `dark:` variant; defaults to system      |
-| 9   | Skills & libraries          | [Section 7](#7-proposed-libraries) and [section 8](#8-agent-skills)                            |
-| 10  | TypeScript                  | `strict: true` + `noUncheckedIndexedAccess`                                                    |
-| 11  | Package manager             | pnpm, pinned through the `packageManager` field + Corepack                                     |
-| 12  | Documentation               | `docs/` at the repo root; lean `AGENTS.md` that routes to it ([section 9](#9-documentation))   |
-| 13  | Language                    | Code, comments, docs, commit messages: **English**. Content: **Indonesian and English**, reader-selectable ([section 3](#3-bilingual-content-id--en)) |
-| 14  | Commits                     | Always through the `git-commit` skill (Conventional Commits, English) ([section 8](#8-agent-skills)) |
-| 15  | Branches                    | `master` is release-only; v4 is developed on `v4-dev` and merged when releasing ([conventions](../conventions.md#branches)) |
-| 16  | Agent files                 | `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/`, `skills-lock.json` are gitignored and kept local; commits carry no `Co-Authored-By` / AI attribution lines |
+0. [Start here](#0-start-here)
+1. [Decisions](#1-decisions)
+2. [Goals and non-goals](#2-goals-and-non-goals)
+3. [v3 reference: what exists today](#3-v3-reference-what-exists-today)
+4. [Bilingual content (ID / EN)](#4-bilingual-content-id--en)
+5. [Architecture](#5-architecture)
+6. [UI specification](#6-ui-specification)
+7. [Showcase specifications](#7-showcase-specifications)
+8. [v3 → v4 parity checklist](#8-v3--v4-parity-checklist)
+9. [Phases (step by step)](#9-phases-step-by-step)
+10. [CI/CD](#10-cicd)
+11. [Testing strategy](#11-testing-strategy)
+12. [Libraries](#12-libraries)
+13. [Agent skills](#13-agent-skills)
+14. [Documentation](#14-documentation)
+15. [Risks and mitigations](#15-risks-and-mitigations)
+16. [When to stop and ask the maintainer](#16-when-to-stop-and-ask-the-maintainer)
+17. [Progress log](#17-progress-log)
 
-### Why `v4/` (not `v4-beta` / `v4-next`)
+---
 
-- The other folders follow `vN-<status>`; "live" status belongs in the README and `AGENTS.md`.
-  A bare name never needs another rename once v4 is stable (v3 kept its `-beta` suffix for years
-  while being the live site).
-- Short, stable paths for CI, skills, and `launch.json`.
-- When v5 comes, it is `git mv v4 v4-archived`, exactly like today.
+## 0. Start here
 
-## 2. v3 inventory (what must move)
+### 0.1 What you are building
 
-**Routes**
+Rebuild the personal blog + in-browser ML showcase at <https://hyuto.github.io/> as **v4**: Next.js
+static export + Tailwind CSS v4 + TypeScript + pnpm, in the folder `v4/`. Same look and content as
+v3, properly responsive on mobile, light and dark mode, bilingual content (Indonesian / English).
+Every v3 feature must exist in v4 ([section 8](#8-v3--v4-parity-checklist)).
 
-| Route                         | v3 source                                      | Notes                                                                 |
-| ----------------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |
-| `/`                           | `pages/index.js`                               | Merged blog + showcase list sorted by date, AND tag filter `?tags=a&tags=b`, "Showcase" badge, language badge, RSS link |
-| `/about/`                     | `pages/about/index.js`                         | Profile picture, socials (GitHub, Kaggle, LinkedIn), bio, CV link     |
-| `/blog/<slug>/`               | `templates/blog-post.js` + MDX                 | TOC, scroll-to-top, tags linking to `/?tags=`, bio, prev/next, Disqus behind a show/hide button |
-| `/showcase/digit-recognizer/` | tfjs + react-sketch-canvas + chart.js          | Model in `static/model/digit-recognizer/`                             |
-| `/showcase/sa-corona/`        | onnxruntime-web (CDN) + sastrawijs + chart.js  | ONNX model in `static/model/sa-model/`, string-tensor input           |
-| `/showcase/yolov5-tfjs/`      | tfjs + webcam/image + multiselect              | yolov5n and yolov5s models in `static/model/`, labels JSON            |
-| `/404`                        | `pages/404.js`                                 | GitHub Pages serves `404.html`                                        |
-| `/rss.xml`                    | `gatsby-plugin-feed`                           | Blog + showcase combined                                              |
-| `/CV_Wahyu.pdf`, `/robots.txt`, `/model/**` | `static/`                        | Models total ~40 MB                                                   |
+### 0.2 Current state (end of phase 0)
 
-**MDX features** (4 posts, 388–2714 lines each, converted from notebooks): math (`remark-math` +
-KaTeX), Prism highlighting with a language label, responsive tables, `<div className="tabbed">`
-image tabs, relative images (max 630px), responsive iframes, heading anchors, TOC (depth 2), and a
-local component (`bdc-satria-data-2020/plot-bdc.js`, chart.js).
+- Branch **`v4-dev`** exists locally (not pushed yet) with 4 commits on top of `master`:
+  `chore(v3): rename v3-beta to v3-archived`, `chore(git): stop tracking AI agent files`,
+  `docs(v4): add v4 migration plan and project conventions`,
+  `docs: add docs index and v3 legacy reference`.
+- `v3-beta/` was renamed to **`v3-archived/`**. It is the source of truth for v3 behaviour.
+- `v4/` does **not** exist yet.
+- The live site (`gh-pages` branch) still serves a v3 build. Nothing you do on `v4-dev` affects it.
+- `docs/` contains: `README.md`, `conventions.md`, `legacy/v3.md`, `plans/v4-migration.md` (this
+  file).
+- AI agent files (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/`, `skills-lock.json`) exist only
+  on the maintainer's machine and are gitignored. If you run elsewhere you will not have them;
+  everything you need is in `docs/`.
 
-**Other:** Google Analytics (`G-L2769CGXGX`), Disqus (`hyuto`), web manifest + icon, NProgress,
-Montserrat + Merriweather fonts, `siteMetadata` (title, author, socials).
+### 0.3 Reading order
 
-**Found during the inventory (fixed in v4, not carried over):**
+1. This section and [section 1](#1-decisions).
+2. [docs/conventions.md](../conventions.md) (language, code style, branches, commits). Mandatory.
+3. The section(s) for the phase you are working on ([section 9](#9-phases-step-by-step) links them).
+4. [docs/legacy/v3.md](../legacy/v3.md) and the code in `v3-archived/` whenever you need to know how
+   v3 behaves.
 
-- `components/pyodide-loader.js` is not used by any page.
-- onnxruntime-web is loaded from a CDN **without a pinned version**
-  (`onnxruntime-web/dist/ort.min.js`), so any new release can break the showcase.
-- The TOC uses `window.screen.width` instead of the viewport width: wrong in non-maximised
-  windows and not responsive.
-- The Disqus `identifier` is `location.key` (random / `"initial"`), not the slug. Check in the
-  Disqus dashboard how existing threads are mapped (risk R3).
-- `useEffect(async () => ...)` in showcases, many inline styles, hard-coded black colours (not
-  dark-mode ready).
+**Visual reference:** the live site <https://hyuto.github.io/> *is* v3, so compare against it.
+(Running v3 locally needs Node ≤ 18; the maintainer's machine has Node 24, so prefer the live site.)
 
-## 3. Bilingual content (ID / EN)
+### 0.4 Rules (non-negotiable)
 
-Goal: every piece of content can exist in Indonesian, English, or both, and readers choose the
-language. Translations are optional, so the 4 existing single-language posts stay valid.
+These mirror the maintainer's local `AGENTS.md`.
 
-**Scope.** Content is bilingual: blog posts and showcase metadata (title, description). The UI
-chrome (navigation, buttons, labels) and showcase app UI are English, matching the code language
-(see open decision 5).
+1. **Language.** Code, comments, UI strings, docs, commit messages, PRs: English. Content (posts,
+   showcase metadata): Indonesian (`id`) and/or English (`en`). Chat with the maintainer may be in
+   Indonesian.
+2. **Where to work.** All v4 work in `v4/` (plus repo-root `.github/`, `docs/`, `README.md`,
+   `.gitignore`). Never edit `v1-archived/`, `v2-archived/`, `v3-archived/` unless asked.
+3. **Branches.** Work on `v4-dev` (or a short-lived `<type>/<topic>` branch off it). **`master` is
+   release-only**: never commit to it; merging into it happens only when the maintainer says
+   "release". Check `git branch --show-current` before committing.
+4. **Commits.** Only when the maintainer asks, and always through the `git-commit` skill
+   (`npx skills add Hyuto/skills --skill git-commit`; ask before installing if it is missing):
+   Conventional Commits in English, plan shown and confirmed before committing.
+   **No `Co-Authored-By` trailers or any AI attribution** in commits or PRs. Never `--no-verify`,
+   never force-push `master`, never amend pushed commits.
+5. **Never commit** agent files (list above), `node_modules/`, build output (`v4/.next/`,
+   `v4/out/`, `v4/.velite/`, Velite's copied assets in `v4/public/static/`, `build/`),
+   `build-report.html`, notebooks, secrets.
+6. **Binaries.** State the size of any new binary before adding it. Copying existing v3 binaries
+   into `v4/` is fine (identical git blobs, no repo growth).
+7. **Do not change** the Google Analytics ID (`G-L2769CGXGX`), Disqus shortname (`hyuto`), or site
+   metadata values ([section 3.1](#31-site-metadata-copy-exactly)) unless asked.
+8. **Do not deploy**, push, merge into `master`, or change GitHub settings unless asked.
+9. **Content diffs stay minimal.** Never reformat a whole post. Don't bump major versions of
+   pinned dependencies as a side effect.
+10. **Library versions.** Use the latest stable release of each library at implementation time and
+    pin exact versions in `package.json` (no `^`). Code sketches in this plan show intent; check
+    current library docs for exact APIs.
 
-**Content model.**
+### 0.5 Definition of done (every phase)
+
+From `v4/`:
+
+```sh
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
+
+all pass, **and** every page touched in the phase was checked in a browser at 375px and ≥1280px
+wide, in light and dark mode, with no console errors and no horizontal page scroll. Then update the
+[progress log](#17-progress-log), write/update the docs listed for the phase, and ask the
+maintainer whether to commit.
+
+### 0.6 Environment notes
+
+- Windows 11; shell is PowerShell or Git Bash. Use cross-platform npm scripts (no `&`, `rm -rf`,
+  inline `VAR=x` env; use `cross-env`/`npm-run-all2` or Node scripts).
+- Node 24 is installed. Enable pnpm with `corepack enable`.
+- Git: `core.autocrlf=true`, `core.filemode=false`. Staging whole folders once produced spurious
+  `100644 → 100755` mode changes; stage explicit paths and check
+  `git diff --cached --summary` before committing.
+- `origin` is `https://github.com/Hyuto/Hyuto.github.io.git`. `v4-dev` has not been pushed.
+
+---
+
+## 1. Decisions
+
+All confirmed by the maintainer on 2026-12-15. Don't revisit them without asking.
+
+| #   | Topic                  | Decision                                                                                          |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------- |
+| 1   | Archive v3             | `v3-beta/` → `v3-archived/` (done)                                                                |
+| 2   | v4 folder              | **`v4/`** (a `vN-<status>` suffix would need another rename once live)                           |
+| 3   | Stack                  | Next.js App Router (latest stable) + React 19 + Tailwind CSS v4 + TypeScript                     |
+| 4   | UI concept             | Same as v3 (single reading column, serif body, Montserrat headings), rebuilt mobile-first        |
+| 5   | Hosting                | GitHub Pages, `output: "export"`, `trailingSlash: true`, deployed by GitHub Actions             |
+| 6   | Deploy method          | GitHub Actions (Pages source "GitHub Actions"); root `package.json`, `yarn.lock`, `gh-pages` dependency removed at cutover |
+| 7   | Content & models       | **Copied** from `v3-archived/` into `v4/` (v3 stays intact and buildable)                         |
+| 8   | Comments               | Keep **Disqus** (`hyuto`)                                                                         |
+| 9   | Theme                  | Light + dark, default = system, via `next-themes` and CSS-variable tokens                         |
+| 10  | TypeScript             | `strict` + `noUncheckedIndexedAccess`                                                             |
+| 11  | Package manager        | pnpm, pinned with the `packageManager` field (Corepack)                                           |
+| 12  | Docs                   | `docs/` at repo root; agents get a lean local `AGENTS.md` that routes into `docs/`                |
+| 13  | Language               | Code/docs/commits English; content `id` and/or `en`, reader-selectable                           |
+| 14  | UI chrome language     | **English only**; only content is bilingual                                                      |
+| 15  | Translation URLs       | Suffix: `/blog/<slug>/<locale>/` (v3 URLs unchanged)                                              |
+| 16  | Commits                | `git-commit` skill, Conventional Commits, no AI attribution                                       |
+| 17  | Branches               | `master` release-only; v4 developed on `v4-dev`; release = merge `v4-dev` → `master` + tag        |
+| 18  | Agent files            | Gitignored, local only                                                                            |
+
+---
+
+## 2. Goals and non-goals
+
+**Goals**
+
+- Feature parity with v3 ([section 8](#8-v3--v4-parity-checklist)) and identical public URLs.
+- Mobile-first, accessible (WCAG AA), fast (Lighthouse mobile ≥ 95 for performance, a11y, SEO on
+  home and post pages).
+- Light and dark mode everywhere, including code blocks, math, charts, and showcases.
+- Bilingual content model ready for translations (none have to be written as part of this work,
+  but one sample translation is needed to test the pipeline; see phase 3).
+- Clean, typed, tested codebase with CI, documented in `docs/`.
+
+**Non-goals** (ask before doing any of these)
+
+- Visual redesign beyond what mobile/dark mode requires.
+- Writing new posts or translating existing ones (except the phase 3 test fixture).
+- Bilingual UI chrome, a CMS, search, newsletter, server features.
+- Migrating comments away from Disqus or changing analytics.
+- Retraining or replacing ML models.
+- Any change to `v1-archived/`, `v2-archived/`, `v3-archived/`.
+
+---
+
+## 3. v3 reference: what exists today
+
+Source: `v3-archived/` (details in [docs/legacy/v3.md](../legacy/v3.md)).
+
+### 3.1 Site metadata (copy exactly)
+
+```ts
+// v4/src/config/site.ts
+export const siteConfig = {
+  title: "Hyuto's Blog",
+  description: "Wahyu Setianto Personal Blog.",
+  url: "https://hyuto.github.io", // canonical lowercase host, no trailing slash
+  author: {
+    name: "Wahyu Setianto",
+    summary: "a Data Enthusiast who love building a website.",
+  },
+  social: {
+    github: "https://github.com/Hyuto",
+    kaggle: "https://www.kaggle.com/wahyusetianto",
+    linkedin: "https://www.linkedin.com/in/wahyu-setianto/",
+  },
+  analytics: { gaId: "G-L2769CGXGX" },
+  disqus: { shortname: "hyuto" },
+  manifest: {
+    name: "Hyuto's Blog",
+    shortName: "Hyuto",
+    backgroundColor: "#ffffff",
+    themeColor: "#663399",
+    display: "minimal-ui",
+  },
+  rssTitle: "Hyuto's Blog Contents",
+} as const;
+```
+
+(v3 uses `https://Hyuto.github.io/` with a capital H; hosts are case-insensitive, use lowercase.)
+
+### 3.2 Routes
+
+| Route                         | v3 source                                   | Behaviour                                                       |
+| ----------------------------- | ------------------------------------------- | --------------------------------------------------------------- |
+| `/`                           | `src/pages/index.js`                        | Bio; merged blog + showcase list, newest first; AND tag filter in `?tags=a&tags=b`; RSS link |
+| `/about/`                     | `src/pages/about/index.js`                  | Profile picture, name, socials, bio paragraph, CV link, back home |
+| `/blog/<slug>/`               | `src/templates/blog-post.js`                | TOC, scroll-to-top, title + date, MDX body, tags (link to `/?tags=<tag>`), bio, prev/next, Disqus behind "Show comments" |
+| `/showcase/digit-recognizer/` | `src/pages/showcase/digit-recognizer/`      | [Section 7.2](#72-digit-recognizer)                              |
+| `/showcase/sa-corona/`        | `src/pages/showcase/sa-corona/`             | [Section 7.3](#73-sa-corona-sentiment-detector-id)               |
+| `/showcase/yolov5-tfjs/`      | `src/pages/showcase/yolov5-tfjs/`           | [Section 7.4](#74-yolov5-tfjs-object-detection)                  |
+| `/404.html`                   | `src/pages/404.js`                          | "404: Not Found" / "You just hit a route that doesn't exist."    |
+| `/rss.xml`                    | `gatsby-config.js` (`gatsby-plugin-feed`)   | Blog + showcase items, newest first                              |
+| `/CV_Wahyu.pdf`               | `static/CV_Wahyu.pdf` (72 KB)               | Linked from About                                                |
+| `/robots.txt`                 | `static/robots.txt`                         |                                                                  |
+| `/model/**`                   | `static/model/` (~40 MB total)              | Showcase models                                                  |
+
+### 3.3 Content
+
+| Slug                                    | Title                                                              | Lang | Date        | Notes                                     |
+| --------------------------------------- | ------------------------------------------------------------------ | ---- | ----------- | ----------------------------------------- |
+| `bdc-satria-data-2020`                  | Hoax Classification - BDC Satria Data 2020                         | id   | 2020-10-17  | 1880 lines; imports `./plot-bdc` (chart.js `BarChart`, `PieChart`) |
+| `bdc-satria-data-2021`                  | Gender Classification & Age Detection - BDC Satria Data 2021       | id   | 2021-12-01  | 2714 lines                                |
+| `cnn-keras-cv-0-996-tpu`                | MNIST Digit Classifier Using Keras, Tensorflow, and TPU            | en   | 2020-08-25  | uses `<div className="tabbed">`           |
+| `machine-translation-en-jp-seq2seq-tf`  | Machine Translation English to Japanese with Seq2Seq & Tensorflow  | en   | 2020-08-19  | uses `<div className="tabbed">`           |
+
+Showcases (`src/content/showcase/*.json`): `digit-recognizer` (2021-01-10), `sa-corona`
+(2020-09-12, title "Sentiment Detector [ID]"), `yolov5-tfjs` (2022-03-01).
+
+Frontmatter (all posts): `title`, `date` (ISO string), `description`, `lang` (`id`|`en`), `tags`
+(comma + space separated string, not a YAML list).
+
+MDX features in use: `$inline$` / `$$block$$` math, fenced code with language (Prism, shows a
+`$ <language>` label), GFM tables (wrapped for horizontal scroll), image tabs
+`<div className="tabbed"><img src="./a.png" alt="..." />…</div>`, relative images (max 630px),
+iframes (responsive), heading anchors, TOC (depth 2), local component import.
+
+### 3.4 Copy text (reuse verbatim)
+
+- Bio: "Written by **Wahyu Setianto** a Data Enthusiast who love building a website. About me!"
+  ("About me!" links to `/about/`; avatar 50×50 links to `/about/`).
+- About heading "About Me!"; paragraph: copy from `v3-archived/src/pages/about/index.js`; link
+  "View my resume" → `/CV_Wahyu.pdf` (new tab); "Go back to the homepage".
+- Empty filter result: "No blog posts."
+- Comments toggle: "Show comments" / "Hide comments".
+- Footer: "© {year} wahyu setianto, v4 built with Next.js and ❤" ("Next.js" links to
+  <https://nextjs.org>).
+- Showcase texts: see [section 7](#7-showcase-specifications).
+
+### 3.5 Known v3 defects (fix, don't port)
+
+| Where                     | Defect                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------- |
+| `components/ort-loader.js` | onnxruntime-web from CDN with **no pinned version**                                    |
+| `components/pyodide-loader.js` | Unused; drop (no Pyodide in v4 until a showcase needs it)                          |
+| `table-content.js`        | Uses `window.screen.width` (device, not viewport) and mutates props                     |
+| `comments.js` / `blog-post.js` | Disqus `identifier` = `location.key` (random/"initial"), not stable                |
+| `tabbed-images.js`        | Tab label parsed from the image link href; use the image `alt` instead                  |
+| `sa-corona`               | Reset sets `{ class: null, proba: null }` → chart gets `undefined` data; `alert()` for errors; `useEffect(async …)`; warm-up uses a political phrase |
+| `yolov5-tfjs`             | Canvas fixed at 640×360 (distorts boxes for other aspect ratios); stream kept on `window.localStream`; webcam not stopped on unmount; `alert()` errors |
+| all showcases             | `useEffect(async …)`, inline styles, hard-coded black/white colours                     |
+| home                      | Inline styles, title includes tags only at runtime                                       |
+
+---
+
+## 4. Bilingual content (ID / EN)
+
+### 4.1 Model
+
+Every post has one **original** (in `index.mdx`, language from frontmatter `lang`) and optional
+**translations** (`index.<locale>.mdx`). Locales are exactly `id` and `en`.
 
 ```
-content/blog/<slug>/
-├─ index.mdx        # original version, frontmatter `lang: id | en` (required, as in v3)
-├─ index.en.mdx     # optional translation (filename locale must differ from the original)
-└─ *.png            # images shared by all language versions
-content/showcase/<slug>.json
-  { "slug", "date", "tags", "title": { "en": "...", "id": "..." }, "description": { ... } }
-  # plain strings are still accepted and treated as English
+v4/content/blog/<slug>/
+├─ index.mdx        # original: full frontmatter (title, date, description, lang, tags)
+├─ index.en.mdx     # optional translation; allowed only if the original is `id`
+├─ index.id.mdx     # optional translation; allowed only if the original is `en`
+└─ *.png            # shared assets, referenced relatively by every version
 ```
 
-The Velite schema validates this: a translation must have a matching original, its locale must be
-`id` or `en`, and `date`/`tags` come from the original so the versions never drift.
+Translation frontmatter contains **only** `title` and `description`. `date`, `tags`, and
+everything else come from the original, so versions never drift. Validation (fail the build):
 
-**URLs** (v3 URLs stay unchanged, which keeps SEO, links, and Disqus intact):
+- A translation without an `index.mdx` sibling.
+- A translation whose locale equals the original's `lang`.
+- Unknown locale, missing required field, `tags` not matching `^[^,]+(, [^,]+)*$`.
 
-| URL                        | Serves                                                  |
-| -------------------------- | ------------------------------------------------------- |
-| `/blog/<slug>/`            | Original version (as today)                             |
-| `/blog/<slug>/<locale>/`   | Translation, only generated when the file exists        |
-| `/?lang=en` / `/?lang=id`  | Home list filtered by language (combinable with `tags`) |
-| `/rss.xml`                 | All originals (unchanged feed)                          |
-| `/en/rss.xml`, `/id/rss.xml` | Per-language feeds including translations             |
+Showcase metadata (`v4/content/showcase/<slug>.json`):
 
-**Reader experience.**
+```json
+{
+  "slug": "sa-corona",
+  "date": "2020-09-12T12:00:00",
+  "tags": ["scikit-learn", "svm", "classification", "nlp", "tf-idf", "onnx", "javascript"],
+  "title": { "en": "Sentiment Detector [ID]" },
+  "description": { "en": "Sentiment detector built with focused corona topic dataset using SVM" }
+}
+```
 
-- Language switcher on posts that have more than one version (links between the versions).
-- Home: language filter chips next to the tag filter; each card shows the available languages.
-- The reader's choice is remembered in `localStorage`; links on the home page then point to the
-  reader's language when a translation exists. It never redirects on page load (static export,
-  and redirects would hurt SEO and the back button).
-- SEO: `<link rel="alternate" hreflang>` between versions, `x-default` = original, `lang`
-  attribute on the `<article>` element, per-locale `og:locale`.
-- Disqus: one thread per post shared by all language versions (identifier = slug).
+`title`/`description` accept a plain string (treated as `en`) or `{ en?, id? }` with at least one
+key. The showcase app UI itself is English.
 
-**Static export notes.** No middleware or Next.js i18n routing is needed: translation routes are
-plain `generateStaticParams` output, and the language filter is client-side URL state (`nuqs`).
+### 4.2 URLs
 
-## 4. v4 architecture
+| URL                           | Content                                                         |
+| ----------------------------- | --------------------------------------------------------------- |
+| `/blog/<slug>/`               | Original (unchanged from v3)                                    |
+| `/blog/<slug>/<locale>/`      | Translation; generated only if the file exists (`dynamicParams = false`) |
+| `/?lang=<locale>`             | Home filtered to entries available in that locale               |
+| `/rss.xml`                    | Originals only (same items as v3)                               |
+| `/<locale>/rss.xml`           | Everything available in that locale (originals + translations)  |
 
-### 4.1 Folder layout
+### 4.3 Reader experience
+
+- **Post page:** if more than one version exists, a language switcher ("Bahasa Indonesia" /
+  "English") near the title links between versions. `<article lang="…">` carries the version's
+  locale (the `<html lang>` stays `en` for the English chrome).
+- **Home:** language filter chips (All / ID / EN) next to the tag filter; `lang` and `tags`
+  combine. Without `?lang`, cards show the original title/description and link to the original.
+  With `?lang=x`, cards show and link to the `x` version and entries without one are hidden. Each
+  card shows the available locales as small badges.
+- **Remembered choice:** the last language filter chosen on the home page is stored in
+  `localStorage` (`hyuto:lang`). On a later visit to `/` *without* any query, it is re-applied with
+  a `replace` navigation. Never redirect post pages.
+- **SEO:** `alternates.languages` (`hreflang`) between versions, `x-default` = original, canonical
+  = the version's own URL, `og:locale` = `id_ID` / `en_US`.
+- **Disqus:** one thread per post for all versions: `url` = original URL, `identifier` = original
+  pathname (`/blog/<slug>/`), `title` = original title.
+
+### 4.4 Test fixture
+
+Phase 3 adds a short `index.en.mdx` for `bdc-satria-data-2021` (title, description, a few
+paragraphs, one image, one math block, one code block) to exercise the pipeline. Ask the maintainer
+whether to keep it, translate the full post, or delete it before release.
+
+---
+
+## 5. Architecture
+
+### 5.1 Folder layout
 
 ```
+.github/workflows/            # ci.yml, deploy.yml (repo root: GitHub only reads it there)
 v4/
 ├─ content/
-│  ├─ blog/<slug>/index[.<locale>].mdx   # + images next to them
+│  ├─ blog/<slug>/index[.<locale>].mdx + images
 │  └─ showcase/<slug>.json
 ├─ public/
 │  ├─ CV_Wahyu.pdf
-│  └─ model/**                    # copied from v3 (same git blobs, so the repo does not grow)
+│  ├─ images/profile-pic.png
+│  └─ model/**                # copied from v3-archived/static/model
 ├─ src/
 │  ├─ app/
-│  │  ├─ layout.tsx               # fonts, ThemeProvider, GA, header/footer
-│  │  ├─ page.tsx                 # home: list + tag/language filter
+│  │  ├─ layout.tsx           # <html lang="en">, fonts, ThemeProvider, NuqsAdapter, GA, header/footer
+│  │  ├─ page.tsx             # home
 │  │  ├─ about/page.tsx
-│  │  ├─ blog/[slug]/page.tsx     # original version
-│  │  ├─ blog/[slug]/[locale]/page.tsx   # translations
-│  │  ├─ showcase/<slug>/page.tsx # server: metadata; renders the client app
-│  │  ├─ not-found.tsx            # -> 404.html
-│  │  ├─ rss.xml/route.ts, [locale]/rss.xml/route.ts   # force-static
-│  │  └─ sitemap.ts, robots.ts, manifest.ts
+│  │  ├─ blog/[slug]/page.tsx
+│  │  ├─ blog/[slug]/[locale]/page.tsx
+│  │  ├─ showcase/digit-recognizer/page.tsx   # one folder per showcase
+│  │  ├─ showcase/sa-corona/page.tsx
+│  │  ├─ showcase/yolov5-tfjs/page.tsx
+│  │  ├─ not-found.tsx        # exported as 404.html
+│  │  ├─ rss.xml/route.ts
+│  │  ├─ [locale]/rss.xml/route.ts
+│  │  ├─ sitemap.ts, robots.ts, manifest.ts
+│  │  └─ icon.png, apple-icon.png
 │  ├─ components/
-│  │  ├─ ui/                      # primitives (shadcn/ui: button, badge, sheet, tabs, ...)
-│  │  ├─ layout/                  # site-header, site-footer, theme-toggle, bio
-│  │  ├─ post/                    # post-card, filters, toc, post-nav, language-switcher, comments
-│  │  └─ mdx/                     # mdx-components, tabbed-images, code-block, charts
-│  ├─ features/showcase/<slug>/   # client app + hooks + lib (inference, pre/post-processing)
-│  ├─ i18n/                       # locale list, labels, hreflang helpers
-│  ├─ lib/                        # content.ts (queries), date.ts, cn.ts, feed.ts
-│  ├─ config/site.ts              # replaces siteMetadata (values unchanged)
-│  └─ styles/globals.css          # Tailwind v4 @theme + light/dark tokens + prose
-├─ velite.config.ts               # content schema (zod) + MDX pipeline
-├─ next.config.ts, tsconfig.json, eslint.config.mjs, prettier.config.mjs
-├─ vitest.config.ts, playwright.config.ts
-└─ package.json                   # "packageManager": "pnpm@<version>"
+│  │  ├─ ui/                  # shadcn/ui primitives (button, badge, sheet, tabs, popover, command, slider, ...)
+│  │  ├─ layout/              # site-header, site-footer, theme-toggle, bio, scroll-to-top, skip-link
+│  │  ├─ post/                # post-card, entry-filters, toc, post-nav, language-switcher, comments
+│  │  ├─ showcase/            # showcase-shell (header/footer), model-loader overlay, probability-chart
+│  │  └─ mdx/                 # mdx-content, mdx-components, tabbed-images, code-block, charts (plot-bdc)
+│  ├─ features/showcase/
+│  │  ├─ digit-recognizer/    # app.tsx (client), lib/ (preprocess), hooks/
+│  │  ├─ sa-corona/           # app.tsx, lib/ (preprocess, ort session)
+│  │  └─ yolov5-tfjs/         # app.tsx, lib/ (preprocess, render boxes), labels.json
+│  ├─ i18n/                   # locales, labels, hreflang helpers
+│  ├─ lib/                    # content.ts, entries.ts (merge/sort/filter), date.ts, feed.ts, cn.ts
+│  ├─ config/site.ts
+│  └─ styles/globals.css
+├─ tests/e2e/                 # Playwright specs
+├─ velite.config.ts
+├─ next.config.ts
+├─ tsconfig.json, eslint.config.mjs, prettier.config.mjs, knip.json
+├─ vitest.config.ts, playwright.config.ts, lefthook.yml
+├─ .nvmrc                     # 24
+└─ package.json
 ```
 
-Rules this layout enforces:
+### 5.2 Boundaries
 
-- **Server Components by default.** Only interactive pieces (`filters`, `theme-toggle`, mobile
-  `toc`, `comments`, `language-switcher`, showcase apps) are `"use client"`.
-- **Browser-only libraries** (tfjs, onnxruntime-web, camera, canvas) are imported only inside
-  `features/showcase/**`, through `next/dynamic` with `{ ssr: false }` from a client wrapper. They
-  never run during the build and never land in other pages' bundles (enforced with ESLint
-  `no-restricted-imports`).
-- **Pure logic is separate from UI** (pre/post-processing, YOLO NMS, tokenisation, sorting and
-  filtering entries) and lives in `lib/` or `features/**/lib`, so Vitest can test it without a
-  browser.
-- **One source of truth for content**: pages, RSS, and sitemap all read the typed content layer.
+- **Server Components by default.** `"use client"` only on interactive leaves: `entry-filters`,
+  `theme-toggle`, mobile `toc`, `scroll-to-top`, `language-switcher`, `comments`, `tabbed-images`,
+  MDX charts, showcase apps.
+- **Browser-only libraries** (`@tensorflow/tfjs`, `onnxruntime-web`, `sastrawijs` if it touches
+  globals, camera, canvas) are imported only under `src/features/showcase/**`. Each showcase
+  `page.tsx` (server) renders a small client wrapper that loads `features/showcase/<slug>/app.tsx`
+  with `next/dynamic(..., { ssr: false })`. Enforce with ESLint `no-restricted-imports` for those
+  packages outside `src/features/showcase/**`.
+- **Pure logic** (entry merging/sorting/filtering, tag parsing, locale resolution, feed items,
+  image preprocessing math, box scaling) lives in `lib/` folders and is unit-tested.
+- **One source of truth:** pages, feeds, and sitemap read only from `src/lib/content.ts`, which
+  wraps the Velite output.
 
-### 4.2 Content pipeline (MDX)
+### 5.3 Static export configuration
 
-- **Velite** as the content layer: zod schema for the frontmatter (same fields as v3: `title,
-  date, description, lang, tags`); a validation error fails the build; produces typed data and
-  copies relative images into `public/` with width/height (no layout shift). Fallback if Velite
-  does not work with the current Next.js release: Content Collections.
-- Plugins: `remark-gfm`, `remark-math` + `rehype-katex` (rendered at build time, no KaTeX JS in
-  the browser), `rehype-slug` + `rehype-autolink-headings`, `rehype-pretty-code` (Shiki, **dual
-  light/dark theme**, language label), TOC from Velite.
-- `tags` stays a `"a, b, c"` string in frontmatter so posts need no edits; it is transformed into
-  an array while parsing.
-- MDX v3 is stricter than MDX v1 (`{`, `<` in text, unclosed HTML). Post edits are **minimal** and
-  limited to what breaks the build.
-- `<div className="tabbed">` keeps working through a `div` component override (no post edits),
-  rendered with an accessible Tabs component (keyboard, ARIA).
-- The local component (`plot-bdc`) moves to `src/components/mdx/` and is registered as an MDX
-  component; the `import` line in the post is removed (one-line diff).
+```ts
+// v4/next.config.ts (sketch)
+import type { NextConfig } from "next";
 
-### 4.3 UI, mobile, and theming
+const config: NextConfig = {
+  output: "export",
+  trailingSlash: true, // /blog/<slug>/ -> out/blog/<slug>/index.html (same as Gatsby)
+  images: { unoptimized: true }, // no image server on GitHub Pages
+  reactStrictMode: true,
+};
 
-The v3 look stays: ~42rem reading column, serif body (Merriweather), sans headings (Montserrat),
-`#005b99` accent, "Showcase" and language badges. What changes:
-
-- **Fonts** through `next/font/google` (self-hosted at build time, no layout shift).
-- **Semantic colour tokens** (`--background`, `--foreground`, `--muted`, `--primary`, `--border`,
-  `--code-bg`, ...) for light and dark, mapped into Tailwind with `@theme`. No hard-coded colours
-  in components.
-- **Dark mode**: `next-themes` (`attribute="class"`, default `system`, no flash), three-state toggle
-  (light / dark / system) in the header. Shiki dual theme; KaTeX and chart.js follow the tokens.
-- **Typography**: `@tailwindcss/typography` (`prose` + `dark:prose-invert`), tuned to match v3.
-- **Mobile-first**:
-  - Compact header with theme and language controls; tap targets ≥ 44px; `safe-area-inset`.
-  - TOC: sticky right sidebar at `xl`; on mobile an "On this page" button opening a bottom sheet
-    (instead of a floating hamburger covering the content).
-  - Code blocks and tables scroll horizontally inside their own container so the page never
-    widens; images and iframes are responsive (`aspect-video`).
-  - Tags and languages are wrapping chips; active filters can be cleared one by one or all at once.
-  - Showcases: the digit canvas fits the screen width and uses pointer events with
-    `touch-action: none` (drawing with a finger does not scroll the page); YOLO uses the rear
-    camera on phones (`facingMode: "environment"`), `playsInline`, settings in a sheet.
-- **Accessibility**: landmarks, skip link, focus rings, `prefers-reduced-motion`, AA contrast in
-  both themes (checked automatically with axe in Playwright).
-
-### 4.4 Static export & GitHub Pages
-
-- `next.config.ts`: `output: "export"`, `trailingSlash: true` (URLs identical to Gatsby's
-  `/blog/<slug>/`), `images: { unoptimized: true }`. This is a user page (`hyuto.github.io`), so
-  **no `basePath`**.
-- Static export limits respected: no middleware, no runtime dynamic routes, route handlers are
-  static GETs only, `useSearchParams` wrapped in `<Suspense>`.
-- **Deploy with GitHub Actions** (`actions/upload-pages-artifact` + `actions/deploy-pages`):
-  - Push to `v4-dev` and pull requests → lint, typecheck, test, build (no deploy).
-  - Push to `master` (release merges only, see [branching](../conventions.md#branches)) → build →
-    deploy.
-  - No Jekyll step, so `_next/` is served correctly (if the `gh-pages` branch is kept instead,
-    `.nojekyll` is required).
-  - Build output never enters git history (better than `--no-history`).
-  - One manual step for the repo owner: Settings → Pages → Source = "GitHub Actions".
-- Production browser source maps stay off (Next.js default).
-- `@next/bundle-analyzer` replaces `build-report.html`.
-
-## 5. v3 → v4 parity checklist
-
-| v3 feature                                         | v4 implementation                                              |
-| -------------------------------------------------- | -------------------------------------------------------------- |
-| Merged blog + showcase list sorted by date         | `lib/content.ts` `getAllEntries()` (server, at build time)     |
-| Tag filter `?tags=a&tags=b` (AND)                  | `nuqs` (typed URL state), same query format so old links work  |
-| Showcase and language badges, date format          | `Badge` + `Intl.DateTimeFormat` ("MMMM DD, YYYY")              |
-| Bio + About link                                   | `components/layout/bio.tsx`                                    |
-| About page + socials + CV                          | `app/about/page.tsx`, inline brand SVG icons                   |
-| MDX: math, code, tables, tabbed images, iframes, anchors, images | Velite pipeline (4.2)                            |
-| Chart component inside a post                      | `components/mdx/charts.tsx` (chart.js, theme-aware)            |
-| TOC                                                | `xl` sidebar + mobile bottom sheet                             |
-| Scroll to top                                      | Button after 300px, respects `prefers-reduced-motion`          |
-| Post tags → `/?tags=`                              | Same                                                           |
-| Prev / next post                                   | From date order in the content layer                           |
-| Disqus, hidden until clicked                       | `disqus-react`, script loaded only when the button is clicked  |
-| 3 showcases                                        | `features/showcase/*`, same behaviour, responsive UI           |
-| RSS `/rss.xml` (blog + showcase)                   | `app/rss.xml/route.ts` + `feed` (plus per-language feeds)      |
-| GA `G-L2769CGXGX`                                  | `@next/third-parties/google`                                   |
-| Manifest + icon                                    | `app/manifest.ts`, `app/icon.png`                              |
-| Navigation progress bar                            | `@bprogress/next` (optional, small)                            |
-| 404                                                | `app/not-found.tsx`                                            |
-| `/CV_Wahyu.pdf`, `/robots.txt`, `/model/**`        | `public/` + `app/robots.ts`                                    |
-| SEO (title template, OG, Twitter)                  | Metadata API + `sitemap.ts` (new) + JSON-LD Article (new) + hreflang (new) |
-
-Automated verification: a script that diffs the list of routes/HTML files produced by the v3 and
-v4 builds, plus Playwright smoke tests for every route at mobile and desktop widths in light and
-dark mode.
-
-## 6. Phases
-
-All work happens on `v4-dev`; `master` is release-only and receives no commits until the phase 8
-cutover merge. The live site stays v3 until then.
-
-| Phase | Scope                                                                                       | Done when                                         |
-| ----- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| 0     | `git mv v3-beta v3-archived`; move v3 details out of `AGENTS.md` into `docs/legacy/v3.md`; rewrite `AGENTS.md` as the lean rules file; create `docs/README.md`; install the `git-commit` skill at project level; update `launch.json` and project skills to the new paths | v3-archived still runs `yarn build`; `AGENTS.md` ≤ ~100 lines |
-| 1     | Scaffold `v4/` (create-next-app: TS, Tailwind, App Router, `src/`, pnpm), ESLint/Prettier, strict tsconfig, Vitest, Playwright, lefthook, CI (lint + typecheck + test + build) | `pnpm lint && pnpm typecheck && pnpm test && pnpm build` green |
-| 2     | Design tokens, fonts, `globals.css`, ThemeProvider + toggle, layout (header, footer, bio), `ui/` primitives | Empty shell correct in all 4 combinations (mobile/desktop × light/dark) |
-| 3     | Velite + MDX pipeline + bilingual content schema; copy content and images; fix posts that fail to compile | All 4 posts render; math/code/tabs/images correct; a sample translation renders |
-| 4     | Home with tag + language filters, About, post page (TOC, prev/next, tags, scroll-up, language switcher, comments), 404 | Parity rows 1–13 green                        |
-| 5     | Showcases: digit-recognizer → sa-corona → yolov5-tfjs (simplest first); tfjs 4.x, onnxruntime-web from npm (pinned version, versioned wasm CDN path) | All 3 run on desktop Chrome and a phone, no tensor leaks |
-| 6     | RSS (global + per-language), sitemap, robots, manifest, GA, metadata/OG, hreflang, JSON-LD  | Feed and metadata validators pass                 |
-| 7     | QA: Playwright + axe, Lighthouse (target ≥ 95 performance/a11y/SEO on mobile), bundle review | All checks green                                 |
-| 8     | Actions deploy workflow, switch the Pages source, cutover = first release merge `v4-dev` → `master` + tag `v4.0.0`; verify old URLs and Disqus threads | Live site is v4, every old URL returns 200       |
-| 9     | Fill in `docs/` (written incrementally from phase 1), README, `CLAUDE.md`, project skills   | A newcomer can set up and deploy from the docs alone |
-
-## 7. Proposed libraries
-
-**Core**
-
-| Need                 | Library                                                                  |
-| -------------------- | ------------------------------------------------------------------------ |
-| Framework            | `next`, `react`, `react-dom`, `typescript`                               |
-| Styling              | `tailwindcss` v4, `@tailwindcss/typography`, `clsx` + `tailwind-merge` (`cn()`), `class-variance-authority` |
-| UI components        | shadcn/ui (Radix primitives, source copied into the repo and owned by us) |
-| Icons                | `lucide-react` (+ 3 inline brand SVGs: GitHub, Kaggle, LinkedIn)         |
-| Theme                | `next-themes`                                                            |
-| Content              | `velite`, `remark-gfm`, `remark-math`, `rehype-katex`, `rehype-slug`, `rehype-autolink-headings`, `rehype-pretty-code`, `shiki` |
-| URL state            | `nuqs`                                                                   |
-| SEO / feeds          | Built-in Metadata API, `feed`, `schema-dts` (JSON-LD types)              |
-| Analytics / comments | `@next/third-parties`, `disqus-react`                                    |
-| Showcases            | `@tensorflow/tfjs` 4.x, `onnxruntime-web`, `chart.js` + `react-chartjs-2`, `sastrawijs` |
-
-Removed: `react-helmet`, `gatsby-*`, `hamburger-react`, `multiselect-react-dropdown` (→ shadcn
-Popover + Command), `react-sketch-canvas` (→ ~60-line pointer-events canvas, better on touch
-screens), `@react-icons/all-files`, `typeface-*`, `use-query-params`.
-
-No i18n framework (`next-intl` etc.): the UI chrome is English and content translations are
-files, so a small `src/i18n/` module is enough. Revisit if the UI itself becomes bilingual.
-
-**Dev tooling**
-
-| Need                 | Library                                                          |
-| -------------------- | ---------------------------------------------------------------- |
-| Lint                 | ESLint 9 flat config + `eslint-config-next` + `typescript-eslint` |
-| Format               | Prettier + `prettier-plugin-tailwindcss` (consistent class order) |
-| Git hooks            | `lefthook` (format + lint staged files)                          |
-| Unit tests           | `vitest` + `@testing-library/react`                              |
-| E2E / visual / a11y  | `@playwright/test` + `@axe-core/playwright`                      |
-| Bundle               | `@next/bundle-analyzer`                                          |
-| Dead code / deps     | `knip` (unused files, exports, dependencies)                     |
-| Node version         | `.nvmrc` (Node LTS) + `engines` in `package.json`                |
-| Optional             | Lighthouse CI in GitHub Actions; Renovate for dependency updates |
-
-## 8. Agent skills
-
-**Commit skill (required).** All commits go through the `git-commit` skill from
-[`Hyuto/skills`](https://github.com/Hyuto/skills): it groups changes into logical commits, writes
-Conventional Commit messages in English, shows the plan, and commits only after explicit
-confirmation. Never runs `--no-verify`.
-
-```sh
-npx skills add Hyuto/skills --skill git-commit
+export default config;
 ```
 
-Current state: installed user-level at `~/.agents/skills/git-commit`, which Claude Code does not
-read (it reads `~/.claude/skills/` and `.claude/skills/`). Phase 0 installs it at project level
-so every agent working in this checkout gets it (`.claude/skills/` for Claude Code, `.agents/skills/` for
-other agents; these folders are gitignored, decision 16; check `npx skills add --help` for the agent/scope flags). This also changes the
-repo's commit style from free-form messages to Conventional Commits.
+- User page at the domain root: **no `basePath`/`assetPrefix`**.
+- Not available in static export, so don't use: middleware, ISR, server actions, cookies/headers,
+  runtime `redirects`/`rewrites`, image optimisation, dynamic routes without
+  `generateStaticParams`. Route handlers must be static GETs (`export const dynamic = "force-static"`).
+- `useSearchParams` (and `nuqs` hooks) must sit under a `<Suspense>` boundary, otherwise the build
+  fails.
+- GitHub Pages serves `out/404.html` for unknown paths.
 
-**Update existing project skills** (`.claude/skills/`) to v4 + pnpm:
+### 5.4 Content layer (Velite)
 
-- `/check` → `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
-- `/new-blog-post` → frontmatter per the Velite schema, MDX v3 rules, optional translation file.
-- `/new-showcase` → JSON (bilingual title/description) + `app/showcase/<slug>/page.tsx` +
-  `features/showcase/<slug>/`.
-- `/deploy` → deploys happen through Actions; the skill only triggers `workflow_dispatch` or
-  reports status (still manual-only).
+- Collections: `posts` (`blog/**/index.mdx`), `translations` (`blog/**/index.{id,en}.mdx`),
+  `showcases` (`showcase/*.json`). Join/validate in Velite's `prepare` hook or in
+  `src/lib/content.ts` (build-time), per [section 4.1](#41-model).
+- Slug = folder name. `tags` string → `string[]` (sorted, trimmed). Dates parsed to ISO strings.
+- MDX: `s.mdx()` with plugins `remark-gfm`, `remark-math`, `rehype-slug`,
+  `rehype-autolink-headings` (`behavior: "wrap"` or a hidden `#` icon), `rehype-katex`,
+  `rehype-pretty-code` (Shiki themes `github-light` + `github-dark`, both emitted, switched by CSS).
+  Order matters: math before highlighting; slug before autolink.
+- TOC: `s.toc()` (depth 2, like v3). Excerpt/metadata via Velite helpers.
+- Assets: Velite copies relatively referenced images into `public/static/` and rewrites the URLs.
+  Gitignore `public/static/` and `.velite/`. Import the output via a `#content` path alias
+  (`tsconfig` `paths`).
+- **MDX imports:** Velite's compiled MDX cannot resolve per-post `import` statements. Move
+  `plot-bdc.js` to `src/components/mdx/charts.tsx` (`BarChart`, `PieChart`, theme-aware), register
+  them in the MDX components map, and delete the single `import` line from the post.
+- **Build integration:** run Velite explicitly so it works with Turbopack and on Windows:
+  `"build": "velite build --clean && next build"`, `"dev": "run-p dev:*"` with
+  `"dev:content": "velite dev"` and `"dev:next": "next dev"` (`npm-run-all2`). If Velite's current
+  docs recommend a different Next.js integration, follow them and note it in `architecture.md`.
+- If Velite turns out incompatible with the current Next.js, switch to Content Collections and
+  record it in an ADR. Don't hand-roll a content loader.
 
-**New skills:**
+### 5.5 Package scripts (contract)
 
-- `/translate-post` - create `index.<locale>.mdx` for an existing post: translate prose only,
-  keep code, math, image paths, and component markup byte-identical, then build.
-- `/migrate-post` - port one v3 post (MDX v1) to v4 (MDX v3): fix rejected syntax with a minimal
-  diff, build, and compare the render.
-- `/ui-review` - open routes in the browser pane in 4 combinations (viewport × theme), take
-  screenshots, check the console and axe, report issues.
-- `/parity-check` - diff v3 vs v4 route/file output and RSS items.
-- `/new-adr` - create an Architecture Decision Record in `docs/adr/` from a fixed template.
+Agents and CI rely on these names.
 
-**Built-in skills useful during the work:** `frontend-design` (visual direction, typography),
-`code-review` and `simplify` (per-phase review), `security-review` (before cutover), `dataviz`
-(charts in showcases and posts that work in light and dark).
+| Script         | Command (intent)                                             |
+| -------------- | ------------------------------------------------------------ |
+| `dev`          | Velite watch + `next dev` (port 3000)                        |
+| `build`        | `velite build --clean && next build` → `v4/out/`             |
+| `preview`      | Serve `out/` locally (e.g. `serve out -l 4173`)              |
+| `lint`         | `eslint .` (not `next lint`)                                 |
+| `typecheck`    | `velite build && tsc --noEmit` (types need Velite output)    |
+| `format`       | `prettier --write .`                                         |
+| `format:check` | `prettier --check .`                                         |
+| `test`         | `vitest run`                                                 |
+| `test:e2e`     | `playwright test` (builds and serves `out/` via `webServer`) |
+| `analyze`      | Build with `@next/bundle-analyzer` enabled (`cross-env ANALYZE=true`) |
+| `knip`         | `knip` (unused files/exports/deps)                           |
 
-## 9. Documentation
+`package.json` also sets `"packageManager": "pnpm@<exact>"`, `"engines": { "node": ">=24" }`,
+`"private": true`, `"type": "module"`.
 
-### 9.1 Principle: lean `AGENTS.md`, details lazy-loaded from `docs/`
+### 5.6 TypeScript & lint config
 
-> `AGENTS.md`, `CLAUDE.md`, and `.claude/` are local, gitignored files (decision 16). The rules
-> below describe how they are written; everything a human contributor needs is in `docs/`.
+- `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`,
+  `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, paths `@/*` → `src/*`, `#content` →
+  `.velite`.
+- ESLint flat config: `eslint-config-next` (core-web-vitals + typescript), `typescript-eslint`
+  (type-checked rules where affordable), `eslint-config-prettier`, the `no-restricted-imports` rule
+  from [5.2](#52-boundaries). No `any`, no non-null assertions.
+- Prettier: printWidth 100, semicolons, double quotes (same as v3), `prettier-plugin-tailwindcss`.
+  Ignore `content/**/*.mdx` (posts are not reformatted), `.velite`, `out`, `public`.
+- `lefthook.yml`: pre-commit runs Prettier + ESLint on staged files.
 
-`AGENTS.md` is loaded into every agent session (Claude Code loads it through `@AGENTS.md` in
-`CLAUDE.md`), so it only holds what an agent must know **every time**. Everything else lives in
-`docs/` and is read only when the task needs it.
+---
 
-`AGENTS.md` contains (target ≤ ~100 lines):
+## 6. UI specification
 
-1. What the repo is and which folder is live (one table).
-2. Language rules: code, comments, docs, commits in English; content in `id` and/or `en`.
-3. Essential commands (`pnpm dev | build | lint | typecheck | test`, run from `v4/`).
-4. Hard rules: work in `v4/` only, never touch archived folders unasked, browser-only code
-   boundary, never commit build output or large binaries, never change GA/Disqus/site metadata
-   unasked, deploy only when asked, commits only through the `git-commit` skill.
-5. Definition of done.
-6. A **routing table**: "when doing X, read `docs/Y.md`".
+### 6.1 Design tokens
 
-Routing uses plain Markdown links, **not** `@docs/...` imports: `@` imports are loaded eagerly
-by Claude Code and would defeat the lazy loading.
+v3 values (light) are the baseline. Dark values are a **proposal**: tune them until axe reports no
+contrast violations, then get the maintainer's sign-off in phase 2.
 
-### 9.2 `docs/` layout
+| Token                    | Light (v3)  | Dark (proposal) | Use                                   |
+| ------------------------ | ----------- | --------------- | ------------------------------------- |
+| `--background`           | `#ffffff`   | `#0d1117`       | Page background                       |
+| `--foreground`           | `#2e353f`   | `#d6dde6`       | Body text                             |
+| `--muted-foreground`     | `#4f5969`   | `#9aa6b2`       | Dates, captions                       |
+| `--heading`              | `#1a202c`   | `#f0f4f8`       | Headings                              |
+| `--primary`              | `#005b99`   | `#58a6ff`       | Links, focus ring, accents            |
+| `--border`               | `#d1dce5`   | `#2a3441`       | Rules, card borders, table borders    |
+| `--badge` / `--badge-foreground` | `#000000` / `#ffffff` | `#f0f4f8` / `#0d1117` | "Showcase" and language badges |
+| `--code-background`      | Shiki light | Shiki dark      | Code blocks                           |
 
-```
-docs/
-├─ README.md                    # index (mirrors the AGENTS.md routing table)
-├─ getting-started.md           # Node, Corepack/pnpm, dev/build/test commands
-├─ architecture.md              # folder layout, server/client boundary, content layer
-├─ conventions.md               # code style, naming, language rules, commits
-├─ content/
-│  ├─ writing-blog-posts.md     # frontmatter, MDX features, images, components, MDX v3 rules
-│  ├─ translations.md           # bilingual model, file naming, URLs, translation checklist
-│  └─ adding-a-showcase.md      # steps, model-loading pattern, tensor disposal
-├─ styling-and-theming.md       # tokens, dark mode, ui components, mobile rules
-├─ testing.md                   # vitest, playwright, axe
-├─ deployment.md                # Actions, Pages settings, rollback
-├─ legacy/v3.md                 # v3 (Gatsby) notes, moved out of today's AGENTS.md
-├─ adr/                         # 0001-nextjs-static-export, 0002-velite, 0003-tailwind-v4,
-│                               # 0004-github-actions-deploy, 0005-pnpm, 0006-bilingual-content
-└─ plans/v4-migration.md        # this document
-```
+Map them in `globals.css` with Tailwind v4 `@theme inline` and declare the dark variant as
+`@custom-variant dark (&:where(.dark, .dark *));`. Components use token classes only (`bg-background`,
+`text-primary`, ...), never raw colours.
 
-Also updated: root README (versions table: v1/v2/v3 archived, v4 live), `CLAUDE.md` (Claude-only
-specifics, still `@AGENTS.md`), `.claude/launch.json` (`next-dev`, port 3000).
+Typography (from v3): body `Merriweather` (serif), headings/UI `Montserrat` (sans), loaded with
+`next/font/google` as CSS variables; root 16px; type scale 1.2 (minor third); line-height 1.625 for
+body; reading column max width **42rem** with 1.25rem side padding (`px-5`); `@tailwindcss/typography`
+`prose` tuned to these values, `dark:prose-invert` mapped to tokens.
 
-## 10. Risks & mitigations
+### 6.2 Global layout
 
-| #   | Risk                                                                  | Mitigation                                                                |
-| --- | --------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| R1  | MDX v1 posts fail to compile under MDX v3                             | Fix per post with minimal diffs; fallback: `format: "md"` + limited components |
-| R2  | Old tfjs/ONNX models incompatible with newer runtimes                 | Test each model in phase 5; if one fails, pin the runtime version that works |
-| R3  | Old Disqus threads missing (v3 identifier = `location.key`)           | Keep URLs identical; check the Disqus dashboard before cutover; use Disqus URL Mapper if needed |
-| R4  | `_next/` ignored by Jekyll                                            | Deploy with Actions (no Jekyll), or `.nojekyll` if the branch is kept     |
-| R5  | URL changes break links and SEO                                       | `trailingSlash: true`, slug = folder name, `/rss.xml` kept; automated parity check |
-| R6  | Repo growth                                                           | Binaries are copied (identical git blobs add nothing); build output is never committed |
-| R7  | Browser-only libraries leak into the server build                     | `ssr: false` dynamic imports + ESLint `no-restricted-imports` outside `features/showcase` |
-| R8  | Translations drift from the original (dates, tags, code)              | Schema takes `date`/`tags` from the original; `/translate-post` keeps code/math identical |
+- `<html lang="en" suppressHydrationWarning>`; `ThemeProvider` (`attribute="class"`,
+  `defaultTheme="system"`, `enableSystem`, `disableTransitionOnChange`).
+- Skip link → `#main`. Landmarks: `header`, `main#main`, `footer`.
+- **Header:** on `/` the site title is an `<h1>` (large, like v3); elsewhere a smaller home link.
+  Right side: theme toggle (light / dark / system, icon button with menu). Sticky only on mobile is
+  *not* required; keep v3's static header.
+- **Footer:** copy from [3.4](#34-copy-text-reuse-verbatim) + RSS link.
+- Focus rings visible (`--primary`), `prefers-reduced-motion` disables smooth scrolling and
+  transitions. Tap targets ≥ 44×44px. Respect `env(safe-area-inset-*)` for fixed buttons.
 
-## 11. Decisions (confirmed 2026-12-15)
+### 6.3 Pages
 
-All six were accepted as recommended.
+- **Home:** bio → active filters row (chips with × to remove, "Clear all") → language chips
+  (All / ID / EN) → list of cards → RSS link. Card: optional "Showcase" badge, title link (heading
+  font), description, locale badges + date ("MMMM DD, YYYY", e.g. "October 17, 2020", via
+  `Intl.DateTimeFormat("en-US", { month: "long", day: "2-digit", year: "numeric" })`), tag buttons
+  that add a tag to the filter. Empty state "No blog posts.". Page title "All posts | Hyuto's Blog".
+- **Post:** title (h1), date, language switcher, MDX body, tags (links to `/?tags=<tag>`), `hr`,
+  bio, prev/next (older/newer by date, among originals), "Back to Home", comments toggle.
+  - TOC ≥ `xl` (1280px): sticky right rail outside the 42rem column, highlights the current
+    section. Below `xl`: an "On this page" button (top of article and/or floating) opening a bottom
+    sheet; selecting an entry closes the sheet and scrolls. Hidden when there are no headings.
+  - Scroll-to-top button bottom-right after 300px of scroll.
+  - Code blocks: language label, horizontal scroll inside the block, copy button. Tables:
+    horizontally scrollable wrapper. Images: responsive, max 630px, centred, intrinsic size from
+    Velite (no layout shift), lazy. Iframes: `aspect-video w-full`.
+  - Tabbed images: accessible Tabs (roving focus, arrow keys); tab label = image `alt`.
+- **About:** profile picture (200px, round), name, social icon links (GitHub, Kaggle, LinkedIn as
+  inline SVG with accessible labels), paragraph, "View my resume", back link.
+- **404:** v3 text + link home.
+- **Showcase shell** (all showcase pages): header with a "Showcase" badge and a home icon link,
+  title, description, source link, the app, footer. Full-width app area on mobile.
 
-1. Folder name **`v4/`**.
-2. Deploy moves to **GitHub Actions** (requires changing Settings → Pages → Source). The root
-   `package.json`, `yarn.lock`, and `gh-pages` can then be deleted.
-3. Content and models are **copied** into `v4/` (v3-archived stays intact and buildable), not moved.
-4. Comments stay on **Disqus** (alternative: Giscus on GitHub Discussions, no ads/trackers, but old
-   threads would not carry over).
-5. UI chrome stays **English only**; only content is bilingual. (Alternative: bilingual UI too,
-   which needs per-locale route trees or `next-intl` and changes the URL scheme.)
-6. Translation URLs use the **`/blog/<slug>/<locale>/`** suffix so v3 URLs stay unchanged.
-   (Alternative: `/<locale>/blog/<slug>/` prefixes for everything, which changes existing URLs.)
+### 6.4 Mobile rules (apply everywhere)
+
+- Design at 375px first; test 320px (no horizontal scroll: `document.documentElement.scrollWidth
+  <= innerWidth`).
+- No hover-only interactions (v3's RSS/scroll buttons revealed text on hover; use labels or
+  tooltips that also work on focus/tap).
+- Fixed elements must not cover content or each other (scroll-to-top vs TOC button).
+- Long words/URLs in posts wrap (`overflow-wrap: anywhere` in prose).
+
+---
+
+## 7. Showcase specifications
+
+### 7.1 Shared
+
+- Client app loaded with `ssr: false`; a model-loading overlay shows "Loading model… NN.NN%"
+  (tfjs `onProgress`) and blocks the controls until the warm-up run finishes.
+- tfjs: `@tensorflow/tfjs` 4.x, `await tf.setBackend("webgl")` with fallback to `"cpu"`,
+  `await tf.ready()`, `tf.enableProdMode()` once.
+- Memory: wrap inference in `tf.tidy` or explicit `tf.dispose`; dispose models on unmount and when
+  switching models. `tf.memory().numTensors` must be stable across 20 inferences (assert in a dev
+  check or e2e test).
+- Errors: inline message in the app (no `alert()`), retry where meaningful.
+- Charts: `chart.js` + `react-chartjs-2`, register only used elements, colours from tokens, re-render
+  on theme change.
+- Model URLs: `/model/<name>/...` (same as v3; files copied to `v4/public/model/`).
+- Source links point to the v4 code: `https://github.com/Hyuto/Hyuto.github.io/tree/master/v4/src/features/showcase/<slug>`
+  (valid after the release merge).
+
+### 7.2 Digit Recognizer
+
+| Item        | Spec                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------ |
+| Metadata    | title "Digit Recognizer", description "MNIST Digit Recognizer using Tensorflow.js", tags `tensorflow.js, image, classification, javascript` |
+| Intro text  | "Using Tensorflow.js to predict handdrawing digits. Model trained on 42.000 MNIST data + Augmentation with 99.62% of accuracy" + "Source Code" link |
+| Model       | Layers model `/model/digit-recognizer/model.json` (1.3 MB), `tf.loadLayersModel`; warm-up `predict(tf.ones([1, 28, 28, 1]))` |
+| Input       | Square canvas, black background, white strokes; v3 used a 250px canvas with stroke width 25 (keep the 10% ratio at any size). Responsive size `min(100%, 320px)`, device-pixel-ratio aware, pointer events, `touch-action: none` |
+| Preprocess  | `tf.browser.fromPixels(canvas, 1)` → `resizeBilinear([28, 28])` → `/255` → `expandDims(0)` → float32 `[1, 28, 28, 1]` (draw directly from the canvas; no PNG round trip) |
+| Output      | 10 softmax probabilities → horizontal bar chart (labels "0"–"9") + "Prediction : N" (argmax) |
+| Controls    | "Predict", "Clear" (clears canvas, resets chart and prediction); disabled while loading |
+
+### 7.3 sa-corona (Sentiment Detector [ID])
+
+| Item        | Spec                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------ |
+| Metadata    | title "Sentiment Detector [ID]", description "Sentiment detector built with focused corona topic dataset using SVM", tags `scikit-learn, svm, classification, nlp, tf-idf, onnx, javascript` |
+| Intro text  | "Sentiment detector using TF-IDF and SVM trained with Indonesian twitter dataset on corona focused topic live in browser powered by `onnxruntime-web` with `wasm` backend." + "Repository" link → <https://github.com/Hyuto/Analisis-Sentimen-Corona-DKI-Jakarta> |
+| Runtime     | `onnxruntime-web` from npm, **exact version pinned**, imported dynamically in the client; `ort.env.wasm.wasmPaths` = the jsDelivr URL for that same version (no wasm files in the repo) |
+| Model       | `/model/sa-model/model.onnx` (2.9 MB), `ort.InferenceSession.create` |
+| Preprocess  | `sastrawijs`: `new Tokenizer().tokenize(text)` → `new Stemmer().stem(word)` each → join with " " |
+| Input       | Feed name `words`, `new ort.Tensor("string", [processed], [1, 1])` |
+| Output      | `label` (class index) and `probabilities` (3 floats); labels `["Negatif", "Netral", "Positif"]` |
+| Warm-up     | One run with a neutral Indonesian sentence (e.g. "semoga semua sehat") |
+| UI          | Textarea labelled "Words", "Submit" (disabled when empty or loading), "Reset" (clears text, chart to zeros, prediction hidden), bar chart, "Prediction : <label>" |
+| Risk        | String tensors must work in the pinned version's wasm backend; if the latest version fails, pin the newest version that works and document it (R2) |
+| Typings     | `sastrawijs` ships no types: add `src/types/sastrawijs.d.ts` |
+
+### 7.4 YOLOv5 tfjs (Object Detection)
+
+| Item        | Spec                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------ |
+| Metadata    | title "Object Detection using YOLOv5", description "Object Detection Application using YOLOv5 and Tensorflow.js", tags `tensorflow.js, object detection, javascript` |
+| Intro text  | the description + "Source Code" link |
+| Models      | Graph models `/model/yolov5n_web_model/model.json` (7.5 MB, **default**, label "YOLOv5n - lighter model") and `/model/yolov5s_web_model/model.json` (28 MB, label "YOLOv5s"); `tf.loadGraphModel` with progress; warm-up `executeAsync(tf.ones(model.inputs[0].shape))` |
+| Model I/O   | Input shape from `model.inputs[0].shape` (expected `[1, 640, 640, 3]`). Exported with NMS: outputs `[boxes, scores, classes, …]`, use the first three; boxes are normalised `[x1, y1, x2, y2]` |
+| Preprocess  | `fromPixels(source)` → `resizeBilinear([h, w])` of the model input → `/255` → `expandDims(0)` |
+| Labels      | 80 COCO classes from v3 `labels.json` (move to `features/showcase/yolov5-tfjs/labels.json`) |
+| Rendering   | Overlay canvas sized to the source's intrinsic size (`videoWidth/Height` or `naturalWidth/Height`), scaled with CSS to fit the container; per detection with score > threshold and class in the filter (if any): box stroke `#00FF00` width 2 (scaled), label "class - 87.5%" 16px sans, white text on `#00FF00` |
+| Sources     | "Open Local Image" (file input `accept="image/*"`, object URL revoked after load, × to close) and "Open Webcam" / "Close Webcam" (`getUserMedia({ audio: false, video: { facingMode: "environment" } })`, `<video autoPlay playsInline muted>`, loop with `requestAnimationFrame`). The two sources are mutually exclusive |
+| Settings    | Threshold (default 0.35, valid 0 < t < 1, slider or number input with validation message), model select (n/s; disposes the old model), class filter (multi-select, up to 10 of 80 labels; shadcn Popover + Command). On mobile in a bottom sheet. Settings may change while the webcam runs (read through refs) |
+| Cleanup     | Stop all media tracks and cancel the animation frame on close, on model switch, and on unmount/route change; no globals |
+
+---
+
+## 8. v3 → v4 parity checklist
+
+Tick these in the progress log as they land.
+
+| #   | v3 feature                                          | v4 implementation                                            | Phase |
+| --- | --------------------------------------------------- | ------------------------------------------------------------ | ----- |
+| 1   | Merged blog + showcase list, newest first           | `lib/entries.ts`, server-side at build                       | 4     |
+| 2   | Tag filter `?tags=a&tags=b` (AND), same URL format  | `nuqs` array param, Suspense boundary                        | 4     |
+| 3   | Showcase badge, language badge, date format         | `Badge`, `lib/date.ts`                                       | 4     |
+| 4   | Bio on home and post                                | `components/layout/bio.tsx`                                  | 2     |
+| 5   | About page, socials, CV                             | `app/about/page.tsx`                                         | 4     |
+| 6   | MDX: math, code + label, tables, tabbed images, iframes, anchors, images | Velite pipeline + MDX components            | 3     |
+| 7   | Chart components in a post                          | `components/mdx/charts.tsx`                                  | 3     |
+| 8   | TOC                                                 | Rail ≥ `xl`, bottom sheet below                              | 4     |
+| 9   | Scroll to top                                       | `components/layout/scroll-to-top.tsx`                        | 4     |
+| 10  | Post tags link to `/?tags=<tag>`                    | Same                                                         | 4     |
+| 11  | Prev / next post                                    | From date order of originals                                 | 4     |
+| 12  | Disqus behind a toggle                              | `disqus-react`, script loaded on first open                  | 4     |
+| 13  | 404 page                                            | `app/not-found.tsx` → `404.html`                             | 4     |
+| 14  | Digit Recognizer                                    | [7.2](#72-digit-recognizer)                                  | 5     |
+| 15  | Sentiment Detector                                  | [7.3](#73-sa-corona-sentiment-detector-id)                   | 5     |
+| 16  | YOLOv5 object detection                             | [7.4](#74-yolov5-tfjs-object-detection)                      | 5     |
+| 17  | RSS `/rss.xml` (blog + showcase)                    | `app/rss.xml/route.ts` + `feed`; plus per-locale feeds       | 6     |
+| 18  | Google Analytics                                    | `@next/third-parties/google` `GoogleAnalytics`               | 6     |
+| 19  | Manifest + icons                                    | `app/manifest.ts`, `app/icon.png`                            | 6     |
+| 20  | SEO meta (title template "%s \| Hyuto's Blog", description, OG, Twitter) | Metadata API; plus sitemap, JSON-LD `BlogPosting`, hreflang (new) | 6 |
+| 21  | Navigation progress bar (NProgress)                 | `@bprogress/next` (small) or drop if Lighthouse suffers; ask | 6     |
+| 22  | `/CV_Wahyu.pdf`, `/robots.txt`, `/model/**`         | `public/` + `app/robots.ts`                                  | 3/6   |
+| 23  | Same URLs as v3                                     | Parity script ([section 11](#11-testing-strategy))           | 7     |
+
+---
+
+## 9. Phases (step by step)
+
+Each phase ends with the [definition of done](#05-definition-of-done-every-phase), a progress-log
+entry, and asking the maintainer whether to commit. Phases are sequential; within a phase the order
+of tasks is a suggestion.
+
+### Phase 0 - Repository preparation ✅ done
+
+Renamed `v3-beta` → `v3-archived` (source links updated), moved agent files out of git, wrote
+`docs/README.md`, `docs/conventions.md`, `docs/legacy/v3.md`, this plan, installed the
+`git-commit` skill locally. Not done: running `yarn build` in `v3-archived/` (needs Node ≤ 18; the
+rename touched no build input).
+
+### Phase 1 - Scaffold and tooling
+
+Read: [5.1](#51-folder-layout), [5.3](#53-static-export-configuration), [5.5](#55-package-scripts-contract),
+[5.6](#56-typescript--lint-config), [10](#10-cicd), [11](#11-testing-strategy).
+
+- [ ] `corepack enable`; create `v4/` with `pnpm create next-app` (TypeScript, ESLint, Tailwind,
+      App Router, `src/` dir, import alias `@/*`, no example content beyond the default page).
+- [ ] Pin `packageManager`, exact dependency versions, `engines`, `.nvmrc` (24).
+- [ ] `next.config.ts` per [5.3](#53-static-export-configuration); confirm `pnpm build` writes `out/`.
+- [ ] tsconfig per [5.6](#56-typescript--lint-config); ESLint flat config (+ restricted imports),
+      Prettier (+ Tailwind plugin, ignores), lefthook, knip.
+- [ ] Vitest (+ Testing Library, jsdom) with one real test; Playwright with `webServer` serving
+      `out/`, one smoke test (home returns 200, no console errors).
+- [ ] Scripts exactly as in [5.5](#55-package-scripts-contract) (Velite parts can be stubs until
+      phase 3; keep the names).
+- [ ] `.github/workflows/ci.yml` per [10.1](#101-ciyml).
+- [ ] Update root `.gitignore` for `v4/.next/`, `v4/out/`, `v4/.velite/`, `v4/public/static/`,
+      `v4/test-results/`, `v4/playwright-report/`, `v4/coverage/`.
+- [ ] Docs: `docs/getting-started.md`, `docs/testing.md`, `docs/adr/0001-nextjs-static-export.md`,
+      `0005-pnpm.md`; update `docs/README.md` (move entries from "Planned" to "Available").
+
+Done when: definition of done passes on the scaffold and CI is green on a pushed `v4-dev` (ask
+before pushing).
+
+### Phase 2 - Design system and layout shell
+
+Read: [6](#6-ui-specification).
+
+- [ ] Fonts with `next/font/google` (Montserrat, Merriweather) as CSS variables.
+- [ ] `globals.css`: tokens (light/dark), `@theme inline`, dark custom variant, typography plugin
+      and prose tuning, KaTeX and Shiki dual-theme CSS hooks, reduced motion.
+- [ ] shadcn/ui init (Tailwind v4 mode); add `button`, `badge`, `sheet`, `tabs`, `popover`,
+      `command`, `dropdown-menu`, `tooltip`, `slider`, `separator` as needed.
+- [ ] `site.ts` ([3.1](#31-site-metadata-copy-exactly)); root layout, header, footer, theme toggle,
+      bio (profile picture copied to `public/images/`), skip link.
+- [ ] Root metadata: title template, description, `metadataBase`, icons.
+- [ ] Docs: `docs/styling-and-theming.md`, `docs/adr/0003-tailwind-v4.md`.
+- [ ] **Checkpoint:** screenshots of the shell (375px and 1280px × light and dark) for the
+      maintainer's sign-off on the dark palette.
+
+### Phase 3 - Content pipeline
+
+Read: [3.3](#33-content), [4](#4-bilingual-content-id--en), [5.4](#54-content-layer-velite).
+
+- [ ] Copy `v3-archived/src/content/blog/**` → `v4/content/blog/`, `src/content/showcase/*.json` →
+      `v4/content/showcase/` (convert title/description to the [4.1](#41-model) shape), `static/`
+      files → `v4/public/` (`CV_Wahyu.pdf`, `model/**`). `robots.txt` becomes `app/robots.ts`.
+- [ ] Velite config: collections, schema + validation rules from [4.1](#41-model), MDX plugins,
+      TOC, assets. `src/lib/content.ts` with typed queries (`getPosts`, `getPost(slug, locale?)`,
+      `getTranslations(slug)`, `getShowcases`, `getAllEntries`).
+- [ ] MDX components: links (external → new tab + `rel`), images, tables wrapper, code block (label,
+      copy), `div` override for `.tabbed` → `TabbedImages`, iframes, charts (`BarChart`,
+      `PieChart`).
+- [ ] Remove the `import` line from `bdc-satria-data-2020/index.mdx`. Fix any MDX v1 → MDX v3
+      compile errors with the **smallest possible** edits; list every content edit in the
+      progress log. Compare each post against the live site section by section.
+- [ ] Unit tests: tag parsing, translation validation (missing original, same-locale translation),
+      entry merge/sort.
+- [ ] Add the [test fixture translation](#44-test-fixture).
+- [ ] Docs: `docs/content/writing-blog-posts.md`, `docs/content/translations.md`,
+      `docs/architecture.md` (first version), `docs/adr/0002-velite.md`,
+      `docs/adr/0006-bilingual-content.md`.
+
+Done when: all 4 posts and the fixture translation build and render correctly (math, code
+highlighting in both themes, tabs, images, tables, iframes, anchors, charts).
+
+### Phase 4 - Pages
+
+Read: [4.2–4.3](#42-urls), [6.3–6.4](#63-pages), [8](#8-v3--v4-parity-checklist) rows 1–13.
+
+- [ ] Home with tag filter (v3 URL format), language filter, remembered language, cards, RSS link.
+- [ ] Post page (original + translation routes, `generateStaticParams`, `dynamicParams = false`),
+      TOC rail + sheet, scroll-to-top, tags, bio, prev/next, language switcher, comments
+      ([4.3](#43-reader-experience) for Disqus config; load the script only on first open).
+- [ ] About, 404.
+- [ ] Per-page metadata (title, description, canonical, hreflang, OG).
+- [ ] E2E: tag filter add/remove and URL, language filter, language switcher, TOC sheet on mobile,
+      theme toggle persists across navigation, no horizontal scroll at 320/375px.
+
+Done when: parity rows 1–13 ticked.
+
+### Phase 5 - Showcases
+
+Read: [7](#7-showcase-specifications). Order: digit-recognizer → sa-corona → yolov5-tfjs.
+
+- [ ] Showcase shell + loader overlay + probability chart component.
+- [ ] Each app per its spec, with pure `lib/` functions unit-tested (preprocess shapes, box
+      scaling, label/threshold filtering, text preprocessing).
+- [ ] `src/types/sastrawijs.d.ts`; pinned `onnxruntime-web` + matching `wasmPaths`.
+- [ ] Verify on desktop Chrome and a real phone (or the browser pane's mobile emulation + the
+      maintainer's phone for the camera). Tensor count stable, camera released on navigation.
+- [ ] Docs: `docs/content/adding-a-showcase.md`.
+
+Done when: parity rows 14–16 ticked and no console errors.
+
+### Phase 6 - Feeds, SEO, metadata
+
+- [ ] `/rss.xml` (originals + showcases, newest first, title [3.1](#31-site-metadata-copy-exactly),
+      item description = post description) and `/<locale>/rss.xml`, using `feed`, force-static.
+- [ ] `sitemap.ts` (all originals, translations, showcases, about), `robots.ts` (allow all +
+      sitemap URL), `manifest.ts` ([3.1](#31-site-metadata-copy-exactly)), icons.
+- [ ] GA via `@next/third-parties/google` (production only).
+- [ ] JSON-LD `BlogPosting` on posts (`schema-dts` types).
+- [ ] Decide NProgress replacement with the maintainer (row 21).
+- [ ] Validate the feed (W3C validator) and metadata (OG preview).
+
+### Phase 7 - Quality pass
+
+- [ ] Playwright: every route × (375px, 1280px) × (light, dark): 200, no console errors, axe no
+      serious/critical violations, no horizontal overflow.
+- [ ] Route parity script: list HTML routes in `v4/out/` and compare with the v3 route list
+      ([3.2](#32-routes) + post slugs); every v3 URL must exist.
+- [ ] Lighthouse (mobile) on home, one long post, one showcase: ≥ 95 performance/a11y/SEO for home
+      and posts; record showcase scores.
+- [ ] `pnpm analyze`: tfjs/ort only in showcase chunks; `pnpm knip` clean.
+- [ ] Run the `code-review`, `simplify`, and `security-review` skills (or equivalent) and address
+      findings.
+
+### Phase 8 - Deploy and cutover (maintainer-driven)
+
+- [ ] `.github/workflows/deploy.yml` per [10.2](#102-deployyml) (on `v4-dev`; it only triggers on
+      `master`).
+- [ ] Prepare a release checklist in `docs/deployment.md`; dry run: build `out/` locally and serve
+      it.
+- [ ] **Maintainer:** check Disqus admin for how existing threads are keyed; decide the identifier
+      (default: `/blog/<slug>/`) and use the Disqus URL mapper if needed.
+- [ ] **Maintainer:** says "release". Then: back up local agent files (see
+      [conventions](../conventions.md#branches)), merge `v4-dev` → `master` with `--no-ff`, tag
+      `v4.0.0`, remove the root `package.json`/`yarn.lock` (gh-pages tooling) in the release,
+      set Settings → Pages → Source = "GitHub Actions", push.
+- [ ] Verify the live site: every v3 URL returns 200, RSS, a post with comments, each showcase,
+      dark mode, 404.
+- [ ] Rollback plan: re-select the `gh-pages` branch as the Pages source (the old v3 build is still
+      there).
+
+### Phase 9 - Documentation finish
+
+- [ ] All docs in [14](#14-documentation) exist and are accurate; root `README.md` marks v4 live
+      and v3 archived; `docs/legacy/v3.md` notes that v3 is no longer deployed.
+- [ ] Tell the maintainer which local agent files need updating (they are not in git): local
+      `AGENTS.md` (v4 commands, routing table), `CLAUDE.md`, `.claude/launch.json` (`next-dev`,
+      `pnpm --dir v4 dev`, port 3000), project skills ([13](#13-agent-skills)).
+
+---
+
+## 10. CI/CD
+
+Both workflows live in the repo-root `.github/workflows/` and use `working-directory: v4`.
+
+### 10.1 `ci.yml`
+
+- Triggers: `push` to `v4-dev` and `pull_request` (any base), filtered to `v4/**` and the workflow
+  file.
+- Steps: checkout → `pnpm/action-setup` → `actions/setup-node` (version from `v4/.nvmrc`,
+  `cache: pnpm`, `cache-dependency-path: v4/pnpm-lock.yaml`) → `pnpm install --frozen-lockfile` →
+  `format:check` → `lint` → `typecheck` → `test` → `build` → Playwright (install chromium, run
+  `test:e2e` against `out/`) → upload the Playwright report on failure.
+- `concurrency` per ref with `cancel-in-progress: true`. Least-privilege `permissions:
+  contents: read`.
+
+### 10.2 `deploy.yml`
+
+- Triggers: `push` to `master` (paths `v4/**`) and `workflow_dispatch`.
+- Jobs: `build` (same setup, `pnpm build`, `actions/upload-pages-artifact` with `path: v4/out`) →
+  `deploy` (`actions/deploy-pages`, environment `github-pages`).
+- `permissions: { contents: read, pages: write, id-token: write }`;
+  `concurrency: { group: pages, cancel-in-progress: false }`.
+- No Jekyll is involved, so `_next/` is served; adding an empty `out/.nojekyll` is still harmless.
+- Requires the Pages source to be "GitHub Actions" (maintainer action, phase 8).
+
+---
+
+## 11. Testing strategy
+
+| Layer        | Tool                         | What                                                                  |
+| ------------ | ---------------------------- | --------------------------------------------------------------------- |
+| Unit         | Vitest                       | `lib/**` and `features/**/lib/**`: tag parsing, entry merge/sort/filter, locale resolution, translation validation, feed items, date format, preprocessing shapes, box scaling, threshold/class filtering |
+| Component    | Vitest + Testing Library     | Filters (URL state), language switcher, tabbed images keyboard nav    |
+| E2E          | Playwright (chromium; + mobile emulation) | Routes, navigation, filters, theme persistence, TOC sheet, comments toggle, no overflow, no console errors |
+| Accessibility| `@axe-core/playwright`       | Every route, both themes                                              |
+| Showcases    | Playwright, tagged `@slow`, run locally and in CI on `workflow_dispatch` | Model loads, digit draw → prediction, sentiment submit → prediction, YOLO on a fixture image draws boxes |
+| Parity       | Node script in `v4/scripts/` | v3 route list ⊆ v4 `out/` routes; RSS item count ≥ v3                |
+| Performance  | Lighthouse (manual or LHCI)  | [Phase 7](#phase-7---quality-pass) targets                            |
+
+---
+
+## 12. Libraries
+
+Install the latest stable version of each and pin it exactly. Anything not listed needs the
+maintainer's OK ([16](#16-when-to-stop-and-ask-the-maintainer)).
+
+**Runtime**
+
+| Need                 | Library                                                                         |
+| -------------------- | ------------------------------------------------------------------------------- |
+| Framework            | `next`, `react`, `react-dom`                                                    |
+| Styling              | `tailwindcss` v4, `@tailwindcss/postcss`, `@tailwindcss/typography`, `clsx`, `tailwind-merge`, `class-variance-authority` |
+| UI primitives        | shadcn/ui (generated into `src/components/ui`, Radix-based), `lucide-react`     |
+| Theme                | `next-themes`                                                                   |
+| Content              | `velite`, `remark-gfm`, `remark-math`, `rehype-katex`, `katex` (CSS), `rehype-slug`, `rehype-autolink-headings`, `rehype-pretty-code`, `shiki` |
+| URL state            | `nuqs`                                                                          |
+| Feeds / SEO          | `feed`, `schema-dts` (types only)                                               |
+| Analytics / comments | `@next/third-parties`, `disqus-react`                                           |
+| Showcases            | `@tensorflow/tfjs` 4.x, `onnxruntime-web` (pinned), `chart.js`, `react-chartjs-2`, `sastrawijs` |
+| Optional             | `@bprogress/next` (phase 6 decision)                                            |
+
+**Dev**
+
+`typescript`, `@types/*`, `eslint`, `eslint-config-next`, `typescript-eslint`,
+`eslint-config-prettier`, `prettier`, `prettier-plugin-tailwindcss`, `vitest`, `@vitejs/plugin-react`,
+`jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@playwright/test`,
+`@axe-core/playwright`, `@next/bundle-analyzer`, `knip`, `lefthook`, `npm-run-all2`, `cross-env`,
+`serve`.
+
+**Not carried over from v3:** `gatsby*`, `react-helmet`, `@mdx-js/*` v1, `prism-react-renderer`,
+`@matejmazur/react-katex`, `hamburger-react`, `multiselect-react-dropdown`, `react-sketch-canvas`,
+`@react-icons/all-files`, `typeface-*`, `use-query-params`, `sass`.
+
+No i18n framework: UI chrome is English and translations are files; `src/i18n/` is enough.
+
+---
+
+## 13. Agent skills
+
+The maintainer's skills are local (gitignored). Relevant to you:
+
+- **`git-commit`** (required for every commit): `npx skills add Hyuto/skills --skill git-commit`
+  installs it into `.claude/skills/` and `.agents/skills/`. It groups changes, writes Conventional
+  Commits, and commits only after confirmation.
+- Existing project skills (`check`, `new-blog-post`, `new-showcase`, `deploy`) still target
+  `v3-archived/`. In phase 9, propose v4 versions to the maintainer:
+  - `check` → the [definition of done](#05-definition-of-done-every-phase) commands.
+  - `new-blog-post` → Velite frontmatter, MDX v3 rules, optional translation file.
+  - `new-showcase` → JSON + `app/showcase/<slug>/page.tsx` + `features/showcase/<slug>/`.
+  - `deploy` → trigger/check the Actions deploy (manual only).
+  - New: `translate-post`, `ui-review` (viewport × theme screenshots + axe), `parity-check`,
+    `new-adr`.
+- Useful general skills: `frontend-design` (phase 2), `dataviz` (charts), `code-review`,
+  `simplify`, `security-review` (phase 7).
+
+---
+
+## 14. Documentation
+
+`docs/` is the human- and agent-facing documentation; keep `docs/README.md` as the index (it has
+"Available" and "Planned" tables; move rows as docs land). Write docs in English, as you go, in the
+phase listed.
+
+| Doc                                   | Phase | Contents                                                           |
+| ------------------------------------- | ----- | ------------------------------------------------------------------ |
+| `getting-started.md`                  | 1     | Prerequisites, `corepack enable`, install, scripts, ports          |
+| `testing.md`                          | 1     | Test layers, how to run, writing tests, Playwright tips            |
+| `styling-and-theming.md`              | 2     | Tokens, dark mode, shadcn components, mobile rules                 |
+| `architecture.md`                     | 1–5   | Layout, boundaries, content layer, routing, data flow              |
+| `content/writing-blog-posts.md`       | 3     | Frontmatter, MDX features, images, components, MDX v3 pitfalls     |
+| `content/translations.md`             | 3     | Model, naming, URLs, checklist for a translation                   |
+| `content/adding-a-showcase.md`        | 5     | Steps, model loading, disposal, browser-only boundary              |
+| `deployment.md`                       | 8     | Workflows, Pages settings, release flow, rollback                  |
+| `adr/NNNN-*.md`                       | 1–3   | 0001 static export, 0002 Velite, 0003 Tailwind v4, 0004 Actions deploy, 0005 pnpm, 0006 bilingual content |
+| `conventions.md`                      | any   | Update when a rule changes                                         |
+
+ADR template: Title, Status, Date, Context, Decision, Consequences, Alternatives considered.
+
+The maintainer's local `AGENTS.md` is a short rules file with a routing table into `docs/`
+("when doing X, read `docs/Y.md`"). It must not use `@docs/...` imports (Claude Code loads those
+eagerly). You don't edit it (it is not in git); report needed changes in phase 9.
+
+---
+
+## 15. Risks and mitigations
+
+| #   | Risk                                                          | Mitigation                                                                  |
+| --- | ------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| R1  | MDX v1 posts fail to compile under MDX v3 (`{`, `<`, unclosed tags in notebook output) | Minimal escapes/fixes per post, logged; if a post is hopeless, ask before switching it to `format: "md"` |
+| R2  | Old tfjs/ONNX models incompatible with current runtimes        | Test each model early in phase 5; pin the newest runtime that works; document it |
+| R3  | Old Disqus threads not shown                                  | Identical URLs; maintainer checks Disqus admin before cutover; URL mapper   |
+| R4  | `_next/` not served                                           | Actions deploy (no Jekyll); `.nojekyll` as belt and braces                  |
+| R5  | URL changes break links/SEO                                   | `trailingSlash`, folder-name slugs, same feed path, parity script           |
+| R6  | Repo growth                                                   | Copied binaries share blobs; build output never committed                   |
+| R7  | Browser-only code in the server build                         | `ssr: false` + restricted imports lint rule                                 |
+| R8  | Translations drift from the original                          | Translations hold only title/description; validation in the content layer  |
+| R9  | Velite/Next.js integration changes (Turbopack)                | Explicit `velite build` in scripts; fallback Content Collections + ADR      |
+| R10 | Large models hurt showcase performance on mobile              | Default to `yolov5n`; load models only on the showcase route; show progress |
+
+---
+
+## 16. When to stop and ask the maintainer
+
+- Any commit, push, merge, tag, deploy, or GitHub settings change.
+- Adding a dependency not in [section 12](#12-libraries), or a major-version deviation.
+- Adding a binary (state its size), or anything over 1 MB.
+- Content edits beyond escaping needed to compile; anything that changes a post's meaning.
+- A deviation from a decision in [section 1](#1-decisions) or a spec in sections 4–7 (e.g. a
+  library can't do what's described).
+- Phase 2 dark palette sign-off; phase 6 NProgress decision; phase 3 fixture fate; phase 8 steps.
+- Anything that would touch `v1-archived/`, `v2-archived/`, `v3-archived/`, or agent files.
+
+When you ask, give the options and your recommendation.
+
+---
+
+## 17. Progress log
+
+Append one entry per phase (newest last). Keep it factual: what was done, deviations from this
+plan and why, content edits, open issues, parity rows ticked.
+
+| Date       | Phase | Summary                                                                                 |
+| ---------- | ----- | --------------------------------------------------------------------------------------- |
+| 2026-12-15 | 0     | Plan approved. `v3-beta` → `v3-archived`; agent files untracked/gitignored; docs skeleton; `git-commit` skill installed locally. `yarn build` of v3-archived not run (needs Node ≤ 18). Next: phase 1. |
