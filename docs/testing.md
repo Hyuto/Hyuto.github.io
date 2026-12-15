@@ -9,6 +9,7 @@ Testing strategy and commands for `v4/`. All commands run from `v4/`.
 | Unit          | Vitest                           | `src/**/*.test.ts`               | `pnpm test`      |
 | Component     | Vitest + Testing Library (jsdom) | `src/**/*.test.tsx`              | `pnpm test`      |
 | E2E & A11y    | Playwright + `@axe-core/playwright` | `tests/e2e/**/*.spec.ts`      | `pnpm test:e2e`  |
+| Route Parity  | Node verification script         | `scripts/check-parity.mjs`       | `pnpm parity`    |
 
 ## Running tests
 
@@ -56,6 +57,16 @@ Open the HTML report after a run:
 
 ```sh
 pnpm exec playwright show-report
+```
+
+### Route parity & ML bundle isolation
+
+After `pnpm build`, verify every v3 URL/asset exists in `v4/out/`, `/rss.xml` has all expected
+entries, and ML chunks (`tfjs`, `onnxruntime-web`, `sastrawijs`) are never referenced from
+non-showcase HTML routes:
+
+```sh
+pnpm parity
 ```
 
 ## Writing tests

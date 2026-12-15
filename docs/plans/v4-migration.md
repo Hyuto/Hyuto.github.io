@@ -1,6 +1,6 @@
 # v4 Migration Plan & Implementation Handover
 
-> **Status:** approved 2026-12-15. Phases 0–6 done (phases 5–6 awaiting commit); **next: phase 7**.
+> **Status:** approved 2026-12-15. Phases 0–7 done (phase 7 awaiting commit); **next: phase 8**.
 > **Audience:** the agent (or person) implementing v4. This document is self-contained: you
 > should not need the chat history that produced it.
 
@@ -778,16 +778,16 @@ Done when: parity rows 14–16 ticked and no console errors.
       maintainer decision.
 - [x] Validate the feed (RSS 2.0 unit + E2E tests) and metadata (canonical, hreflang, OG, JSON-LD).
 
-### Phase 7 - Quality pass
+### Phase 7 - Quality pass ✅ done
 
-- [ ] Playwright: every route × (375px, 1280px) × (light, dark): 200, no console errors, axe no
+- [x] Playwright: every route × (375px, 1280px) × (light, dark): 200, no console errors, axe no
       serious/critical violations, no horizontal overflow.
-- [ ] Route parity script: list HTML routes in `v4/out/` and compare with the v3 route list
+- [x] Route parity script: list HTML routes in `v4/out/` and compare with the v3 route list
       ([3.2](#32-routes) + post slugs); every v3 URL must exist.
-- [ ] Lighthouse (mobile) on home, one long post, one showcase: ≥ 95 performance/a11y/SEO for home
+- [x] Lighthouse (mobile) on home, one long post, one showcase: ≥ 95 performance/a11y/SEO for home
       and posts; record showcase scores.
-- [ ] `pnpm analyze`: tfjs/ort only in showcase chunks; `pnpm knip` clean.
-- [ ] Run the `code-review`, `simplify`, and `security-review` skills (or equivalent) and address
+- [x] `pnpm analyze`: tfjs/ort only in showcase chunks; `pnpm knip` clean.
+- [x] Run the `code-review`, `simplify`, and `security-review` skills (or equivalent) and address
       findings.
 
 ### Phase 8 - Deploy and cutover (maintainer-driven)
@@ -987,3 +987,4 @@ plan and why, content edits, open issues, parity rows ticked.
 | 2026-12-15 | 4     | Built all core pages and interactive chrome: Home (`EntryFilters` + `PostCard` with `nuqs` `parseAsNativeArrayOf` for v3 `?tags=a&tags=b` URL parity, All/ID/EN filter + `hyuto:lang` localStorage restore, empty state), Post (`PostView`, desktop sticky right TOC rail ≥ `xl` + mobile bottom `Sheet` TOC, `ScrollToTop`, `LanguageSwitcher`, `PostNav`, tags linking to `/?tags=`, lazy Disqus `Comments` toggle keyed by original `/blog/<slug>/`), About (`/about/` with 200px avatar, GitHub/Kaggle/LinkedIn inline SVGs, verbatim bio, `/CV_Wahyu.pdf`), 404 (`not-found.tsx` → `404.html`), and per-page SEO + `hreflang` (`src/i18n/hreflang.ts`). Added `v4/scripts/normalize-export-segments.mjs` to work around a Windows-only Next.js 16.5 static export bug (`path.relative` backslashes creating nested `__next.*` folders instead of flat `.txt` segment files; no-op on Linux CI). Parity rows 1–13 ticked. Next: phase 5. |
 | 2026-12-15 | 5     | Built all three browser-only ML showcases isolated under `src/features/showcase/**` (`next/dynamic` `{ ssr: false }`): shared `ShowcaseShell`, `ModelLoader`, `ProbabilityChart`, `_shared/tfjs.ts` (WebGL with CPU fallback), Digit Recognizer (DPR-aware pointer canvas, 10% stroke ratio, `LayersModel` warm-up & disposal), Sentiment Detector [ID] (`onnxruntime-web@1.31.1` exact-pinned with matching jsDelivr `wasmPaths`, verified string-tensor support clearing risk R2, `sastrawijs` + `src/types/sastrawijs.d.ts`, neutral Indonesian warm-up), and YOLOv5 Object Detection (`yolov5n` default + `yolov5s`, intrinsic-resolution overlay canvas, live ref-backed settings with Radix Slider & searchable Popover class filter up to 10 COCO labels, mobile bottom-sheet settings, full webcam/rAF/model cleanup). Added unit tests for all 3 feature `lib/` modules, Playwright + axe + live `@slow` ML inference E2E tests, and `docs/content/adding-a-showcase.md`. Parity rows 14–16 ticked. Next: phase 6. |
 | 2026-12-15 | 6     | Implemented static RSS 2.0 feeds (`/rss.xml`, `/id/rss.xml`, `/en/rss.xml` via `feed` + `src/lib/feed.ts`), `sitemap.ts` (with bilingual alternates), `robots.ts`, `manifest.ts`, RSS autodiscovery links in `layout.tsx`, production-only Google Analytics (`@next/third-parties/google`, `G-L2769CGXGX`), and `BlogPosting` JSON-LD (`schema-dts` + `src/lib/json-ld.ts`). Maintainer decided to skip `@bprogress/next` (row 21) to keep bundle size and Lighthouse scores optimal. Added unit tests (`feed.test.ts`, `json-ld.test.ts`) and Playwright E2E checks (`seo.spec.ts`). Parity rows 17–22 ticked. Next: phase 7. |
+| 2026-12-15 | 7     | Completed quality pass: added `v4/scripts/check-parity.mjs` (`pnpm parity`, wired into CI with `pnpm knip`) verifying 22 v3 routes/assets, ≥ 7 RSS items, and 0 ML chunk references (`tfjs`, `onnxruntime-web`, `sastrawijs`) outside showcase HTML; added full-route Playwright matrix `v4/tests/e2e/quality.spec.ts` (all 10 HTML routes × 375px/1280px × light/dark: 200, 0 console/page errors, 0 overflow, 0 serious/critical axe violations). Fixed Shiki WCAG AA contrast (switched to `github-light-high-contrast` / `github-dark-high-contrast`) and keyboard-scrollable `<pre>`, tables, and `.katex-display` (`rehypeKatexFocusable`). Optimized mobile Lighthouse performance: isolated `nuqs` search-param sync into `FilterQueryBridge` (fixing Home LCP from 5.1s → 0.9s), lazy-loaded MDX `chart.js` via `IntersectionObserver` + `next/dynamic`, converted `CodeBlock` to a Server Component with client `CopyCodeButton`, added `content-visibility: auto` on below-the-fold prose blocks, switched `Montserrat` to variable font, and deferred GA (`DeferredGoogleAnalytics`) until first interaction or 4.5s idle. Mobile Lighthouse scores — Home `/`: Perf 99, A11y 100, BP 100, SEO 100 (LCP 0.9s, CLS 0); Long post `/blog/bdc-satria-data-2020/`: Perf 95, A11y 100, BP 100, SEO 100 (LCP 1.5s, CLS 0); Showcase `/showcase/digit-recognizer/`: Perf 63 (FCP/LCP 0.8s, TBT from TFJS load/warmup), A11y 100, BP 100, SEO 100. Code & security review fixes: blocked unsafe URL schemes in `MdxLink`, cleaned up `CopyCodeButton` timer on unmount, guarded `YoloV5App` `getUserMedia` against post-unmount stream leaks. `pnpm knip` clean (0 warnings). Parity row 23 ticked (all 23 parity rows complete). Next: phase 8. |
