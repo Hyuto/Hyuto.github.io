@@ -12,9 +12,8 @@ Project-wide rules for code, docs, content, and git.
 | Content: blog posts, showcase titles and descriptions           | Indonesian (`id`) and/or English (`en`) |
 
 - Content is bilingual and reader-selectable. A piece of content has one **original** language
-  and optional translations. Translations are never required. The full model (file naming, URLs,
-  SEO) is in the migration plan, [section 4](plans/v4-migration.md#4-bilingual-content-id--en),
-  and moves to `docs/content/translations.md` when implemented.
+  and optional translations. Translations are never required. See
+  [docs/content/translations.md](content/translations.md) for file naming, URLs, and SEO details.
 - Locale codes are exactly `id` and `en` (lowercase ISO 639-1) everywhere: frontmatter, file
   names, URLs, and code.
 - When translating, translate prose only. Code blocks, math, image paths, component markup, and

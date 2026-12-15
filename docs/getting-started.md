@@ -45,7 +45,7 @@ Run from `v4/`:
 
 | Script               | Purpose                                                           | Port   |
 | -------------------- | ----------------------------------------------------------------- | ------ |
-| `pnpm dev`           | Start Next.js dev server (plus Velite watch from phase 3)         | `3000` |
+| `pnpm dev`           | Start Next.js dev server and Velite content watcher               | `3000` |
 | `pnpm build`         | Build static export into `v4/out/`                                | —      |
 | `pnpm preview`       | Serve the static export `v4/out/` locally                         | `4173` |
 | `pnpm lint`          | Run ESLint flat config across `v4/`                               | —      |
@@ -55,6 +55,7 @@ Run from `v4/`:
 | `pnpm test`          | Run unit and component tests with Vitest                          | —      |
 | `pnpm test:e2e`      | Build (locally) and run Playwright E2E tests against `v4/out/`    | `4173` |
 | `pnpm analyze`       | Build with `@next/bundle-analyzer` enabled                        | —      |
+| `pnpm parity`        | Verify v3 route/asset parity, RSS items, and ML chunk isolation   | —      |
 | `pnpm knip`          | Check for unused files, exports, and dependencies                 | —      |
 
 ## Full local verification
@@ -67,6 +68,8 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm parity
+pnpm knip
 pnpm test:e2e
 ```
 

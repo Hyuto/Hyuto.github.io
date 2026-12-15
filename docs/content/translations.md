@@ -47,9 +47,9 @@ or `{ "en": "...", "id": "..." }` with at least one locale key for `title` and `
 | -------------------------- | ------------------------------------------------------------- |
 | `/blog/<slug>/`            | Original post (unchanged from v3)                             |
 | `/blog/<slug>/<locale>/`   | Translation (statically generated only when the file exists)  |
-| `/?lang=<locale>`          | Home filtered to entries available in `<locale>` (phase 4)    |
-| `/rss.xml`                 | Originals only (phase 6)                                      |
-| `/<locale>/rss.xml`        | All entries available in `<locale>` (phase 6)                 |
+| `/?lang=<locale>`          | Home filtered to entries available in `<locale>`              |
+| `/rss.xml`                 | Originals + showcases                                         |
+| `/<locale>/rss.xml`        | All entries available in `<locale>`                           |
 
 ## Translation checklist
 

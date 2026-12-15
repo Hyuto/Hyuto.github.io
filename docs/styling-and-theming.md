@@ -40,8 +40,9 @@ Every foreground/background pair meets WCAG AA contrast (≥ 4.5:1 for normal te
 - [`ThemeToggle`](../v4/src/components/layout/theme-toggle.tsx) provides Light, Dark, and System
   options via an accessible dropdown menu. Its sun/moon icons switch via CSS (`dark:hidden` /
   `hidden dark:block`) to avoid hydration mismatches.
-- Dual-theme Shiki code blocks (`code[data-theme*=" "]`) and KaTeX display overflow hooks are wired
-  in `globals.css` ready for MDX posts in phase 3.
+- Dual-theme Shiki code blocks (`code[data-theme*=" "]`, using `github-light-high-contrast` and
+  `github-dark-high-contrast` for WCAG AA contrast) and KaTeX display overflow hooks are wired in
+  `globals.css`.
 
 ## Typography and layout shell
 
@@ -61,9 +62,7 @@ Every foreground/background pair meets WCAG AA contrast (≥ 4.5:1 for normal te
 - Configured in [`v4/components.json`](../v4/components.json) (Tailwind v4 CSS-variables mode,
   `lucide-react` icons, `@/lib/cn` class merger).
 - Primitives live in `v4/src/components/ui/` and are added only as needed (to keep `pnpm knip`
-  clean):
-  - Phase 2: `button`, `badge`, `dropdown-menu`, `separator`.
-  - Later phases: `tabs`, `sheet`, `popover`, `command`, `tooltip`, `slider` as their features land.
+  clean): `badge`, `button`, `dropdown-menu`, `popover`, `separator`, `sheet`, `slider`, and `tabs`.
 
 ## Mobile-first and accessibility rules
 

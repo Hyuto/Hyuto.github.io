@@ -1,6 +1,6 @@
 # v4 Migration Plan & Implementation Handover
 
-> **Status:** approved 2026-12-15. Phases 0–7 committed; **phase 8 prep ready (awaiting maintainer release)**.
+> **Status:** approved 2026-12-15. Phases 0–7 & 9 complete on `v4-dev`; **phase 8 awaiting maintainer release**.
 > **Audience:** the agent (or person) implementing v4. This document is self-contained: you
 > should not need the chat history that produced it.
 
@@ -807,11 +807,11 @@ Done when: parity rows 14–16 ticked and no console errors.
 - [ ] Rollback plan: re-select the `gh-pages` branch as the Pages source (the old v3 build is still
       there).
 
-### Phase 9 - Documentation finish
+### Phase 9 - Documentation finish ✅ done
 
-- [ ] All docs in [14](#14-documentation) exist and are accurate; root `README.md` marks v4 live
+- [x] All docs in [14](#14-documentation) exist and are accurate; root `README.md` marks v4 live
       and v3 archived; `docs/legacy/v3.md` notes that v3 is no longer deployed.
-- [ ] Tell the maintainer which local agent files need updating (they are not in git): local
+- [x] Tell the maintainer which local agent files need updating (they are not in git): local
       `AGENTS.md` (v4 commands, routing table), `CLAUDE.md`, `.claude/launch.json` (`next-dev`,
       `pnpm --dir v4 dev`, port 3000), project skills ([13](#13-agent-skills)).
 
@@ -989,3 +989,4 @@ plan and why, content edits, open issues, parity rows ticked.
 | 2026-12-15 | 6     | Implemented static RSS 2.0 feeds (`/rss.xml`, `/id/rss.xml`, `/en/rss.xml` via `feed` + `src/lib/feed.ts`), `sitemap.ts` (with bilingual alternates), `robots.ts`, `manifest.ts`, RSS autodiscovery links in `layout.tsx`, production-only Google Analytics (`@next/third-parties/google`, `G-L2769CGXGX`), and `BlogPosting` JSON-LD (`schema-dts` + `src/lib/json-ld.ts`). Maintainer decided to skip `@bprogress/next` (row 21) to keep bundle size and Lighthouse scores optimal. Added unit tests (`feed.test.ts`, `json-ld.test.ts`) and Playwright E2E checks (`seo.spec.ts`). Parity rows 17–22 ticked. Next: phase 7. |
 | 2026-12-15 | 7     | Completed quality pass: added `v4/scripts/check-parity.mjs` (`pnpm parity`, wired into CI with `pnpm knip`) verifying 22 v3 routes/assets, ≥ 7 RSS items, and 0 ML chunk references (`tfjs`, `onnxruntime-web`, `sastrawijs`) outside showcase HTML; added full-route Playwright matrix `v4/tests/e2e/quality.spec.ts` (all 10 HTML routes × 375px/1280px × light/dark: 200, 0 console/page errors, 0 overflow, 0 serious/critical axe violations). Fixed Shiki WCAG AA contrast (switched to `github-light-high-contrast` / `github-dark-high-contrast`) and keyboard-scrollable `<pre>`, tables, and `.katex-display` (`rehypeKatexFocusable`). Optimized mobile Lighthouse performance: isolated `nuqs` search-param sync into `FilterQueryBridge` (fixing Home LCP from 5.1s → 0.9s), lazy-loaded MDX `chart.js` via `IntersectionObserver` + `next/dynamic`, converted `CodeBlock` to a Server Component with client `CopyCodeButton`, added `content-visibility: auto` on below-the-fold prose blocks, switched `Montserrat` to variable font, and deferred GA (`DeferredGoogleAnalytics`) until first interaction or 4.5s idle. Mobile Lighthouse scores — Home `/`: Perf 99, A11y 100, BP 100, SEO 100 (LCP 0.9s, CLS 0); Long post `/blog/bdc-satria-data-2020/`: Perf 95, A11y 100, BP 100, SEO 100 (LCP 1.5s, CLS 0); Showcase `/showcase/digit-recognizer/`: Perf 63 (FCP/LCP 0.8s, TBT from TFJS load/warmup), A11y 100, BP 100, SEO 100. Code & security review fixes: blocked unsafe URL schemes in `MdxLink`, cleaned up `CopyCodeButton` timer on unmount, guarded `YoloV5App` `getUserMedia` against post-unmount stream leaks. `pnpm knip` clean (0 warnings). Parity row 23 ticked (all 23 parity rows complete). Next: phase 8. |
 | 2026-12-15 | 8 (prep) | Replaced the Phase 3 EN fixture with a full English translation of `bdc-satria-data-2021/index.en.mdx` (prose, headings, image alt texts, and Python comments/docstrings translated; all 49 code blocks and notebook outputs preserved verbatim) and updated E2E/unit assertions. Added `.github/workflows/deploy.yml` (Pages artifact workflow triggered on `master` + `workflow_dispatch`, running `pnpm build`, `pnpm parity`, and `touch out/.nojekyll`), `docs/deployment.md` (dry run, Disqus check, release & rollback checklist), and `docs/adr/0004-github-actions-deploy.md`, completing the `docs/README.md` index. Verified full build, `pnpm parity`, `pnpm knip`, unit tests, and Playwright E2E suite against the locally served static export `v4/out/`. Remaining Phase 8 items (Disqus admin check, `v4-dev` → `master` release merge, root `package.json`/`yarn.lock` removal, Pages source switch, live verification) await explicit maintainer `"release"` instruction. |
+| 2026-12-15 | 9     | Finished documentation pass on `v4-dev` ahead of release: updated root `README.md` (marking `v4.0.0` live and `v3-archived/` retired), `v4/README.md`, `docs/legacy/v3.md` (noting v3 is no longer deployed), `docs/conventions.md`, `docs/getting-started.md` (added `pnpm parity` & `pnpm knip`), `docs/styling-and-theming.md` (high-contrast Shiki & final shadcn/ui primitive list), and `docs/content/translations.md`. Audited all local gitignored agent files (`AGENTS.md`, `CLAUDE.md`, `.claude/launch.json`, `.claude/skills/*`) and provided the maintainer with an exact update checklist. |
