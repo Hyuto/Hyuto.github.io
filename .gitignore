@@ -4,3 +4,13 @@ notebooks/
 build/
 
 build-report.html
+
+# AI agent files (kept local, never committed)
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.agents/
+.cursor/
+.codex/
+skills-lock.json
