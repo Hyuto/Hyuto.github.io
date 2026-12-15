@@ -5,23 +5,27 @@ import { CodeBlock } from "./code-block";
 import { TabbedImages } from "./tabbed-images";
 
 function MdxLink({ href = "", children, ...props }: ComponentProps<"a">) {
-  const isExternal = /^https?:\/\//i.test(href);
+  const trimmed = href.trim();
+  if (/^(?:javascript|data|vbscript):/i.test(trimmed)) {
+    return <span>{children}</span>;
+  }
+  const isExternal = /^https?:\/\//i.test(trimmed);
   if (isExternal) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+      <a href={trimmed} target="_blank" rel="noopener noreferrer" {...props}>
         {children}
       </a>
     );
   }
-  if (href.startsWith("#")) {
+  if (trimmed.startsWith("#")) {
     return (
-      <a href={href} {...props}>
+      <a href={trimmed} {...props}>
         {children}
       </a>
     );
   }
   return (
-    <Link href={href} {...props}>
+    <Link href={trimmed} {...props}>
       {children}
     </Link>
   );
@@ -63,7 +67,7 @@ function MdxImage({ src, alt = "", className, ...props }: ComponentProps<"img">)
 
 function MdxTable({ children, ...props }: ComponentProps<"table">) {
   return (
-    <div className="my-6 w-full overflow-x-auto">
+    <div tabIndex={0} className="my-6 w-full overflow-x-auto">
       <table className="w-full border-collapse" {...props}>
         {children}
       </table>

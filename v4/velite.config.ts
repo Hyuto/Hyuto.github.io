@@ -54,6 +54,38 @@ function remarkTabbedImages() {
   };
 }
 
+interface HastNode {
+  type?: string;
+  properties?: {
+    className?: string[] | string;
+    tabIndex?: number;
+  };
+  children?: HastNode[];
+}
+
+function rehypeKatexFocusable() {
+  function visit(node: HastNode): void {
+    const className = node.properties?.className;
+    const isKatexDisplay = Array.isArray(className)
+      ? className.includes("katex-display")
+      : typeof className === "string" && className.split(/\s+/).includes("katex-display");
+
+    if (node.type === "element" && isKatexDisplay && node.properties) {
+      node.properties.tabIndex = 0;
+    }
+
+    if (Array.isArray(node.children)) {
+      for (const child of node.children) {
+        visit(child);
+      }
+    }
+  }
+
+  return (tree: HastNode) => {
+    visit(tree);
+  };
+}
+
 const localizedTextSchema = s
   .union([
     s.string().min(1),
@@ -159,12 +191,13 @@ export default defineConfig({
       rehypeSlug,
       [rehypeAutolinkHeadings, { behavior: "wrap" }],
       rehypeKatex,
+      rehypeKatexFocusable,
       [
         rehypePrettyCode,
         {
           theme: {
-            light: "github-light",
-            dark: "github-dark",
+            light: "github-light-high-contrast",
+            dark: "github-dark-high-contrast",
           },
           keepBackground: false,
         },
