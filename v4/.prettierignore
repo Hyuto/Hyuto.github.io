@@ -1,4 +1,5 @@
 content/**/*.mdx
+AGENTS.md
 .velite/
 .next/
 out/
