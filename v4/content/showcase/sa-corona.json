@@ -1,0 +1,11 @@
+{
+  "slug": "sa-corona",
+  "date": "2020-09-12T12:00:00",
+  "tags": ["scikit-learn", "svm", "classification", "nlp", "tf-idf", "onnx", "javascript"],
+  "title": {
+    "en": "Sentiment Detector [ID]"
+  },
+  "description": {
+    "en": "Sentiment detector built with focused corona topic dataset using SVM"
+  }
+}
