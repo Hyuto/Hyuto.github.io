@@ -1,3 +1,4 @@
+import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata, Viewport } from "next";
 import { Merriweather, Montserrat } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
@@ -33,6 +34,15 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   authors: [{ name: siteConfig.author.name, url: siteConfig.url }],
   creator: siteConfig.author.name,
+  alternates: {
+    types: {
+      "application/rss+xml": [
+        { url: "/rss.xml", title: siteConfig.rssTitle },
+        { url: "/id/rss.xml", title: `${siteConfig.rssTitle} (ID)` },
+        { url: "/en/rss.xml", title: `${siteConfig.rssTitle} (EN)` },
+      ],
+    },
+  },
 };
 
 export const viewport: Viewport = {
@@ -59,6 +69,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </div>
           </NuqsAdapter>
         </ThemeProvider>
+        {process.env.NODE_ENV === "production" ? (
+          <GoogleAnalytics gaId={siteConfig.analytics.gaId} />
+        ) : null}
       </body>
     </html>
   );

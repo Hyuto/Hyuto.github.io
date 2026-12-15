@@ -10,6 +10,7 @@ import { TableOfContents } from "@/components/post/toc";
 import { Separator } from "@/components/ui/separator";
 import type { AdjacentPostLink, ResolvedPost } from "@/lib/content";
 import { formatPostDate } from "@/lib/date";
+import { buildBlogPostingJsonLd, serializeJsonLd } from "@/lib/json-ld";
 
 interface PostViewProps {
   post: ResolvedPost;
@@ -18,8 +19,11 @@ interface PostViewProps {
 }
 
 export function PostView({ post, previous, next }: PostViewProps) {
+  const jsonLd = serializeJsonLd(buildBlogPostingJsonLd(post));
+
   return (
     <div className="space-y-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <ScrollToTop />
 
       <article lang={post.locale} className="space-y-6">
