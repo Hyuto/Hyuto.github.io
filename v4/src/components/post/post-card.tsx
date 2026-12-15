@@ -35,11 +35,7 @@ export function PostCard({ entry, activeLang = null, activeTags = [], onTagClick
           </time>
         </div>
         <h2 className="m-0 font-sans text-[1.44rem] leading-[1.2] font-bold tracking-tight sm:text-[1.728rem]">
-          <Link
-            href={display.url}
-            prefetch={entry.kind === "blog"}
-            className="text-primary no-underline hover:underline"
-          >
+          <Link href={display.url} className="text-primary no-underline hover:underline">
             {display.title}
           </Link>
         </h2>

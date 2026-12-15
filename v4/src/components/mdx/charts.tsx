@@ -229,7 +229,7 @@ export function PieChart() {
 
   return (
     <div className="not-prose border-border bg-background my-8 h-[380px] w-full rounded-md border p-4">
-      <Pie data={PIE_DATA} options={options} />
+      <Pie data={PIE_DATA} options={options} aria-label="Frekuensi per Kelasnya pie chart" />
     </div>
   );
 }
@@ -280,7 +280,7 @@ export function BarChart() {
 
   return (
     <div className="not-prose border-border bg-background my-8 h-[420px] w-full rounded-md border p-4">
-      <Bar data={BAR_DATA} options={options} />
+      <Bar data={BAR_DATA} options={options} aria-label="Sebaran Hoax per Waktu bar chart" />
     </div>
   );
 }
