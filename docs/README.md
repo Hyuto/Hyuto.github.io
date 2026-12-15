@@ -1,0 +1,26 @@
+# Documentation
+
+Detailed docs for the site. Start with [conventions.md](conventions.md); read the other pages when
+the task needs them. (AI agents get a short local `AGENTS.md`, not committed, that routes here.)
+
+## Available
+
+| Doc                                                                  | Read when                                                                              |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [conventions.md](conventions.md)                                     | Writing code, docs, or content; translating; committing                                |
+| [getting-started.md](getting-started.md)                             | Setting up Node, Corepack/pnpm, and running dev/build/test commands in `v4/`           |
+| [architecture.md](architecture.md)                                   | Understanding folder layout, server/client boundaries, and Velite content flow         |
+| [styling-and-theming.md](styling-and-theming.md)                     | Using design tokens, dark mode, shadcn/ui primitives, and mobile/a11y styling rules    |
+| [testing.md](testing.md)                                             | Running or writing Vitest unit/component tests and Playwright E2E/a11y tests           |
+| [deployment.md](deployment.md)                                       | GitHub Actions deploy workflow, Pages settings, release checklist, and rollback plan   |
+| [content/writing-blog-posts.md](content/writing-blog-posts.md)       | Authoring blog posts, frontmatter, MDX v3 features, images, and components             |
+| [content/translations.md](content/translations.md)                   | Adding or maintaining Indonesian/English post translations and localized showcases     |
+| [content/adding-a-showcase.md](content/adding-a-showcase.md)         | Building a new in-browser ML showcase with `ssr: false` and tensor/webcam cleanup      |
+| [plans/v4-migration.md](plans/v4-migration.md)                       | Implementing v4: handover doc with rules, specs, phases, parity checklist, progress log |
+| [legacy/v3.md](legacy/v3.md)                                         | Reading or (when asked) changing `v3-archived/`, or checking v3 behaviour for parity   |
+| [adr/0001-nextjs-static-export.md](adr/0001-nextjs-static-export.md) | Understanding why v4 uses Next.js App Router with static export                        |
+| [adr/0002-velite.md](adr/0002-velite.md)                             | Understanding why v4 uses Velite for typed MDX and co-located asset handling           |
+| [adr/0003-tailwind-v4.md](adr/0003-tailwind-v4.md)                   | Understanding why v4 uses Tailwind CSS v4 with CSS-variable design tokens              |
+| [adr/0004-github-actions-deploy.md](adr/0004-github-actions-deploy.md) | Understanding why v4 deploys via GitHub Actions Pages artifact instead of `gh-pages` |
+| [adr/0005-pnpm.md](adr/0005-pnpm.md)                                 | Understanding why v4 uses pnpm pinned via Corepack                                     |
+| [adr/0006-bilingual-content.md](adr/0006-bilingual-content.md)       | Understanding the file-based ID/EN bilingual content model and URL structure           |

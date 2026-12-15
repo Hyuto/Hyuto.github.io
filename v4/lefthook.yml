@@ -1,0 +1,11 @@
+pre-commit:
+  parallel: true
+  commands:
+    prettier:
+      root: "v4/"
+      glob: "*.{js,mjs,cjs,ts,tsx,mts,json,css,md,yml,yaml}"
+      run: pnpm exec prettier --check {staged_files}
+    eslint:
+      root: "v4/"
+      glob: "*.{js,mjs,cjs,ts,tsx,mts}"
+      run: pnpm exec eslint {staged_files}

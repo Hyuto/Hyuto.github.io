@@ -1,0 +1,11 @@
+content/**/*.mdx
+AGENTS.md
+.velite/
+.next/
+out/
+public/
+coverage/
+playwright-report/
+test-results/
+pnpm-lock.yaml
+next-env.d.ts
