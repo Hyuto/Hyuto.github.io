@@ -1,6 +1,6 @@
 # v4 Migration Plan & Implementation Handover
 
-> **Status:** approved 2026-12-15. Phases 0–1 done (pending commit/push for CI); **next: phase 2**.
+> **Status:** approved 2026-12-15. Phases 0–2 done (dark palette approved); **next: phase 3**.
 > **Audience:** the agent (or person) implementing v4. This document is self-contained: you
 > should not need the chat history that produced it.
 
@@ -695,20 +695,20 @@ Read: [5.1](#51-folder-layout), [5.3](#53-static-export-configuration), [5.5](#5
 Done when: definition of done passes on the scaffold and CI is green on a pushed `v4-dev` (ask
 before pushing).
 
-### Phase 2 - Design system and layout shell
+### Phase 2 - Design system and layout shell ✅ done
 
 Read: [6](#6-ui-specification).
 
-- [ ] Fonts with `next/font/google` (Montserrat, Merriweather) as CSS variables.
-- [ ] `globals.css`: tokens (light/dark), `@theme inline`, dark custom variant, typography plugin
+- [x] Fonts with `next/font/google` (Montserrat, Merriweather) as CSS variables.
+- [x] `globals.css`: tokens (light/dark), `@theme inline`, dark custom variant, typography plugin
       and prose tuning, KaTeX and Shiki dual-theme CSS hooks, reduced motion.
-- [ ] shadcn/ui init (Tailwind v4 mode); add `button`, `badge`, `sheet`, `tabs`, `popover`,
+- [x] shadcn/ui init (Tailwind v4 mode); add `button`, `badge`, `sheet`, `tabs`, `popover`,
       `command`, `dropdown-menu`, `tooltip`, `slider`, `separator` as needed.
-- [ ] `site.ts` ([3.1](#31-site-metadata-copy-exactly)); root layout, header, footer, theme toggle,
+- [x] `site.ts` ([3.1](#31-site-metadata-copy-exactly)); root layout, header, footer, theme toggle,
       bio (profile picture copied to `public/images/`), skip link.
-- [ ] Root metadata: title template, description, `metadataBase`, icons.
-- [ ] Docs: `docs/styling-and-theming.md`, `docs/adr/0003-tailwind-v4.md`.
-- [ ] **Checkpoint:** screenshots of the shell (375px and 1280px × light and dark) for the
+- [x] Root metadata: title template, description, `metadataBase`, icons.
+- [x] Docs: `docs/styling-and-theming.md`, `docs/adr/0003-tailwind-v4.md`.
+- [x] **Checkpoint:** screenshots of the shell (375px and 1280px × light and dark) for the
       maintainer's sign-off on the dark palette.
 
 ### Phase 3 - Content pipeline
@@ -981,3 +981,4 @@ plan and why, content edits, open issues, parity rows ticked.
 | ---------- | ----- | --------------------------------------------------------------------------------------- |
 | 2026-12-15 | 0     | Plan approved. `v3-beta` → `v3-archived`; agent files untracked/gitignored; docs skeleton; `git-commit` skill installed locally. `yarn build` of v3-archived not run (needs Node ≤ 18). Next: phase 1. |
 | 2026-12-15 | 1     | Scaffolded `v4/` (Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, TypeScript 5.9.3, pnpm 12.11.2, exact pinned deps). Configured static export (`next.config.ts`), strict tsconfig, ESLint flat config (+ showcase import boundary), Prettier, Lefthook, Knip, Vitest + Testing Library, Playwright + axe-core smoke tests (375px & 1280px × light & dark), `.github/workflows/ci.yml`, root `.gitignore`, and Phase 1 docs/ADRs. Deviations: kept Next 16.5's `@tailwindcss/turbopack` loader instead of `@tailwindcss/postcss`; `typecheck` runs `next typegen && tsc --noEmit` for clean CI checkouts; `pnpm-workspace.yaml` sets `allowBuilds` to `false` for `lefthook`/`sharp`/`unrs-resolver`. All local checks pass; awaiting maintainer OK to commit and push `v4-dev` for CI verification. Next: phase 2. |
+| 2026-12-15 | 2     | Built design system & layout shell: `Montserrat` + `Merriweather` via `next/font/google`, CSS-variable tokens (light v3 baseline + proposed dark palette) in `src/styles/globals.css` with `@tailwindcss/typography`, Shiki dual-theme & KaTeX hooks, reduced-motion rules, shadcn/ui config + primitives (`button`, `badge`, `dropdown-menu`, `separator`), `site.ts`, `ThemeProvider`, `SkipLink`, `SiteHeader`, `ThemeToggle`, `SiteFooter`, `Bio` (copied v3 `profile-pic.png` & `icon.png`), root metadata + `colorScheme` viewport, and docs (`styling-and-theming.md`, ADR `0003-tailwind-v4.md`). Parity row 4 (`Bio`) landed. Inline text links underlined by default to pass WCAG 1.4.1 (`link-in-text-block`). Remaining shadcn primitives deferred until phases 3–5 to keep `knip` clean. All checks + Playwright/axe (320px/375px/1280px × light/dark) pass; dark palette approved by maintainer. Next: phase 3. |
