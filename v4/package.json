@@ -13,7 +13,7 @@
     "dev:next": "next dev",
     "build": "velite build --clean && next build && node scripts/normalize-export-segments.mjs",
     "preview": "serve out -l 4173",
-    "lint": "eslint .",
+    "lint": "velite build && eslint .",
     "typecheck": "velite build && next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
