@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Merriweather, Montserrat } from "next/font/google";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -47,14 +48,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="bg-background text-foreground min-h-dvh font-serif">
         <ThemeProvider>
-          <SkipLink />
-          <div className="mx-auto flex min-h-dvh w-full max-w-[42rem] flex-col px-5 pt-8 pb-4 sm:pt-10">
-            <SiteHeader />
-            <main id="main" tabIndex={-1} className="flex-1 outline-none">
-              {children}
-            </main>
-            <SiteFooter />
-          </div>
+          <NuqsAdapter>
+            <SkipLink />
+            <div className="mx-auto flex min-h-dvh w-full max-w-[42rem] flex-col px-5 pt-8 pb-4 sm:pt-10">
+              <SiteHeader />
+              <main id="main" tabIndex={-1} className="flex-1 outline-none">
+                {children}
+              </main>
+              <SiteFooter />
+            </div>
+          </NuqsAdapter>
         </ThemeProvider>
       </body>
     </html>

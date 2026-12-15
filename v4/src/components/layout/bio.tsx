@@ -7,7 +7,6 @@ export function Bio() {
     <section aria-label="Author bio" className="flex items-center gap-4">
       <Link
         href="/about/"
-        prefetch={false}
         aria-label={`About ${siteConfig.author.name}`}
         className="shrink-0 rounded-full"
       >
@@ -25,7 +24,6 @@ export function Bio() {
         {siteConfig.author.summary}{" "}
         <Link
           href="/about/"
-          prefetch={false}
           className="text-primary decoration-primary/60 hover:decoration-primary underline underline-offset-4"
         >
           About me!
