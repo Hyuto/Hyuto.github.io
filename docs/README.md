@@ -14,6 +14,7 @@ the task needs them. (AI agents get a short local `AGENTS.md`, not committed, th
 | [testing.md](testing.md)                                             | Running or writing Vitest unit/component tests and Playwright E2E/a11y tests           |
 | [content/writing-blog-posts.md](content/writing-blog-posts.md)       | Authoring blog posts, frontmatter, MDX v3 features, images, and components             |
 | [content/translations.md](content/translations.md)                   | Adding or maintaining Indonesian/English post translations and localized showcases     |
+| [content/adding-a-showcase.md](content/adding-a-showcase.md)         | Building a new in-browser ML showcase with `ssr: false` and tensor/webcam cleanup      |
 | [plans/v4-migration.md](plans/v4-migration.md)                       | Implementing v4: handover doc with rules, specs, phases, parity checklist, progress log |
 | [legacy/v3.md](legacy/v3.md)                                         | Reading or (when asked) changing `v3-archived/`, or checking v3 behaviour for parity   |
 | [adr/0001-nextjs-static-export.md](adr/0001-nextjs-static-export.md) | Understanding why v4 uses Next.js App Router with static export                        |
@@ -27,8 +28,7 @@ the task needs them. (AI agents get a short local `AGENTS.md`, not committed, th
 Written as v4 is built (see the plan, [section 14](plans/v4-migration.md#14-documentation)).
 Until a page exists, the matching section of the migration plan is the reference.
 
-| Doc                            | Covers                                            | Phase |
-| ------------------------------ | ------------------------------------------------- | ----- |
-| `content/adding-a-showcase.md` | Steps, model-loading pattern, tensor disposal     | 5     |
-| `deployment.md`                | GitHub Actions, Pages settings, rollback          | 8     |
-| `adr/` (remaining)             | 0004 Actions deploy                               | 8     |
+| Doc                | Covers                                  | Phase |
+| ------------------ | --------------------------------------- | ----- |
+| `deployment.md`    | GitHub Actions, Pages settings, rollback | 8     |
+| `adr/` (remaining) | 0004 Actions deploy                     | 8     |

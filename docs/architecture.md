@@ -1,7 +1,7 @@
 # Architecture (v4)
 
 High-level structure, boundaries, and data flow of `v4/`. Updated as phases land (currently through
-Phase 3).
+Phase 5).
 
 ## Folder layout
 
@@ -19,17 +19,24 @@ v4/
 │  ├─ app/                    # Next.js App Router pages (static export)
 │  │  ├─ layout.tsx
 │  │  ├─ page.tsx
+│  │  ├─ about/page.tsx
+│  │  ├─ not-found.tsx
 │  │  ├─ blog/[slug]/page.tsx
-│  │  └─ blog/[slug]/[locale]/page.tsx
+│  │  ├─ blog/[slug]/[locale]/page.tsx
+│  │  └─ showcase/{digit-recognizer,sa-corona,yolov5-tfjs}/page.tsx
 │  ├─ components/
 │  │  ├─ ui/                  # shadcn/ui primitives (Radix + Tailwind v4)
-│  │  ├─ layout/              # header, footer, bio, theme toggle, skip link
+│  │  ├─ layout/              # header, footer, bio, theme toggle, skip link, scroll-to-top
+│  │  ├─ post/                # post-card, entry-filters, post-view, toc, switcher, nav, comments
+│  │  ├─ showcase/            # ShowcaseShell, ModelLoader, ProbabilityChart
 │  │  └─ mdx/                 # MdxContent, mdxComponents, CodeBlock, TabbedImages, charts
-│  ├─ features/showcase/      # browser-only ML apps (phase 5)
-│  ├─ i18n/                   # locale constants, labels, OG codes
+│  ├─ features/showcase/      # browser-only ML apps (digit-recognizer, sa-corona, yolov5-tfjs)
+│  ├─ i18n/                   # locale constants, labels, OG codes, hreflang helpers
 │  ├─ lib/                    # content.ts, content-helpers.ts, entries.ts, date.ts, cn.ts
 │  ├─ config/site.ts          # site metadata, GA ID, Disqus shortname
-│  └─ styles/globals.css      # Tailwind v4, design tokens, prose, Shiki/KaTeX hooks
+│  ├─ styles/globals.css      # Tailwind v4, design tokens, prose, Shiki/KaTeX hooks
+│  └─ types/                  # ambient declarations (sastrawijs)
+├─ scripts/                   # post-build helpers
 ├─ tests/e2e/                 # Playwright + axe-core specs
 ├─ velite.config.ts           # content collections, validation, MDX plugins
 └─ next.config.ts             # output: "export", trailingSlash: true, unoptimized images

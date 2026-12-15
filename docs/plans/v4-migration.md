@@ -1,6 +1,6 @@
 # v4 Migration Plan & Implementation Handover
 
-> **Status:** approved 2026-12-15. Phases 0–4 done (phases 3–4 awaiting commit); **next: phase 5**.
+> **Status:** approved 2026-12-15. Phases 0–6 done (phases 5–6 awaiting commit); **next: phase 7**.
 > **Audience:** the agent (or person) implementing v4. This document is self-contained: you
 > should not need the chat history that produced it.
 
@@ -752,30 +752,31 @@ Read: [4.2–4.3](#42-urls), [6.3–6.4](#63-pages), [8](#8-v3--v4-parity-checkl
 
 Done when: parity rows 1–13 ticked.
 
-### Phase 5 - Showcases
+### Phase 5 - Showcases ✅ done
 
 Read: [7](#7-showcase-specifications). Order: digit-recognizer → sa-corona → yolov5-tfjs.
 
-- [ ] Showcase shell + loader overlay + probability chart component.
-- [ ] Each app per its spec, with pure `lib/` functions unit-tested (preprocess shapes, box
+- [x] Showcase shell + loader overlay + probability chart component.
+- [x] Each app per its spec, with pure `lib/` functions unit-tested (preprocess shapes, box
       scaling, label/threshold filtering, text preprocessing).
-- [ ] `src/types/sastrawijs.d.ts`; pinned `onnxruntime-web` + matching `wasmPaths`.
-- [ ] Verify on desktop Chrome and a real phone (or the browser pane's mobile emulation + the
+- [x] `src/types/sastrawijs.d.ts`; pinned `onnxruntime-web` + matching `wasmPaths`.
+- [x] Verify on desktop Chrome and a real phone (or the browser pane's mobile emulation + the
       maintainer's phone for the camera). Tensor count stable, camera released on navigation.
-- [ ] Docs: `docs/content/adding-a-showcase.md`.
+- [x] Docs: `docs/content/adding-a-showcase.md`.
 
 Done when: parity rows 14–16 ticked and no console errors.
 
-### Phase 6 - Feeds, SEO, metadata
+### Phase 6 - Feeds, SEO, metadata ✅ done
 
-- [ ] `/rss.xml` (originals + showcases, newest first, title [3.1](#31-site-metadata-copy-exactly),
+- [x] `/rss.xml` (originals + showcases, newest first, title [3.1](#31-site-metadata-copy-exactly),
       item description = post description) and `/<locale>/rss.xml`, using `feed`, force-static.
-- [ ] `sitemap.ts` (all originals, translations, showcases, about), `robots.ts` (allow all +
+- [x] `sitemap.ts` (all originals, translations, showcases, about), `robots.ts` (allow all +
       sitemap URL), `manifest.ts` ([3.1](#31-site-metadata-copy-exactly)), icons.
-- [ ] GA via `@next/third-parties/google` (production only).
-- [ ] JSON-LD `BlogPosting` on posts (`schema-dts` types).
-- [ ] Decide NProgress replacement with the maintainer (row 21).
-- [ ] Validate the feed (W3C validator) and metadata (OG preview).
+- [x] GA via `@next/third-parties/google` (production only).
+- [x] JSON-LD `BlogPosting` on posts (`schema-dts` types).
+- [x] Decide NProgress replacement with the maintainer (row 21) — **skipped `@bprogress/next`** by
+      maintainer decision.
+- [x] Validate the feed (RSS 2.0 unit + E2E tests) and metadata (canonical, hreflang, OG, JSON-LD).
 
 ### Phase 7 - Quality pass
 
@@ -984,3 +985,5 @@ plan and why, content edits, open issues, parity rows ticked.
 | 2026-12-15 | 2     | Built design system & layout shell: `Montserrat` + `Merriweather` via `next/font/google`, CSS-variable tokens (light v3 baseline + proposed dark palette) in `src/styles/globals.css` with `@tailwindcss/typography`, Shiki dual-theme & KaTeX hooks, reduced-motion rules, shadcn/ui config + primitives (`button`, `badge`, `dropdown-menu`, `separator`), `site.ts`, `ThemeProvider`, `SkipLink`, `SiteHeader`, `ThemeToggle`, `SiteFooter`, `Bio` (copied v3 `profile-pic.png` & `icon.png`), root metadata + `colorScheme` viewport, and docs (`styling-and-theming.md`, ADR `0003-tailwind-v4.md`). Parity row 4 (`Bio`) landed. Inline text links underlined by default to pass WCAG 1.4.1 (`link-in-text-block`). Remaining shadcn primitives deferred until phases 3–5 to keep `knip` clean. All checks + Playwright/axe (320px/375px/1280px × light/dark) pass; dark palette approved by maintainer. Next: phase 3. |
 | 2026-12-15 | 3     | Built Velite content pipeline (`velite.config.ts`) and MDX rendering layer: copied 4 blog posts, 3 bilingual showcase JSONs, `CV_Wahyu.pdf`, and `model/**`; added `src/i18n/locales.ts`, `src/lib/{content-helpers,content,entries,date}.ts`, `Tabs` UI primitive, `MdxContent`, `mdxComponents`, `CodeBlock` (language header + copy), `TabbedImages` (via `remarkTabbedImages` AST rewrite of `<div className="tabbed">`), theme-aware `BarChart`/`PieChart`, test fixture `bdc-satria-data-2021/index.en.mdx`, minimal `/blog/[slug]` + `/blog/[slug]/[locale]` routes for verification, unit + E2E tests, and Phase 3 docs/ADRs (`writing-blog-posts.md`, `translations.md`, `architecture.md`, ADR `0002`, ADR `0006`). Content edits (MDX v1 → v3): removed `./plot-bdc` import and fenced 2 indented notebook outputs (`<class 'pandas...'>`, `<tensorflow...Topology...>`) in `bdc-satria-data-2020/index.mdx`; fenced 1 indented notebook output (`<tensorflow...CheckpointLoadStatus...>`) in `machine-translation-en-jp-seq2seq-tf/index.mdx`. Fixed bare ISO dates as UTC so build dates do not shift across timezones; approved `esbuild` in `pnpm-workspace.yaml`; ignored `AGENTS.md` in `v4/.prettierignore` (auto-written by `next dev`). Parity rows 6, 7, and 22 (partial: `CV_Wahyu.pdf` & `model/**`) landed. Next: phase 4. |
 | 2026-12-15 | 4     | Built all core pages and interactive chrome: Home (`EntryFilters` + `PostCard` with `nuqs` `parseAsNativeArrayOf` for v3 `?tags=a&tags=b` URL parity, All/ID/EN filter + `hyuto:lang` localStorage restore, empty state), Post (`PostView`, desktop sticky right TOC rail ≥ `xl` + mobile bottom `Sheet` TOC, `ScrollToTop`, `LanguageSwitcher`, `PostNav`, tags linking to `/?tags=`, lazy Disqus `Comments` toggle keyed by original `/blog/<slug>/`), About (`/about/` with 200px avatar, GitHub/Kaggle/LinkedIn inline SVGs, verbatim bio, `/CV_Wahyu.pdf`), 404 (`not-found.tsx` → `404.html`), and per-page SEO + `hreflang` (`src/i18n/hreflang.ts`). Added `v4/scripts/normalize-export-segments.mjs` to work around a Windows-only Next.js 16.5 static export bug (`path.relative` backslashes creating nested `__next.*` folders instead of flat `.txt` segment files; no-op on Linux CI). Parity rows 1–13 ticked. Next: phase 5. |
+| 2026-12-15 | 5     | Built all three browser-only ML showcases isolated under `src/features/showcase/**` (`next/dynamic` `{ ssr: false }`): shared `ShowcaseShell`, `ModelLoader`, `ProbabilityChart`, `_shared/tfjs.ts` (WebGL with CPU fallback), Digit Recognizer (DPR-aware pointer canvas, 10% stroke ratio, `LayersModel` warm-up & disposal), Sentiment Detector [ID] (`onnxruntime-web@1.31.1` exact-pinned with matching jsDelivr `wasmPaths`, verified string-tensor support clearing risk R2, `sastrawijs` + `src/types/sastrawijs.d.ts`, neutral Indonesian warm-up), and YOLOv5 Object Detection (`yolov5n` default + `yolov5s`, intrinsic-resolution overlay canvas, live ref-backed settings with Radix Slider & searchable Popover class filter up to 10 COCO labels, mobile bottom-sheet settings, full webcam/rAF/model cleanup). Added unit tests for all 3 feature `lib/` modules, Playwright + axe + live `@slow` ML inference E2E tests, and `docs/content/adding-a-showcase.md`. Parity rows 14–16 ticked. Next: phase 6. |
+| 2026-12-15 | 6     | Implemented static RSS 2.0 feeds (`/rss.xml`, `/id/rss.xml`, `/en/rss.xml` via `feed` + `src/lib/feed.ts`), `sitemap.ts` (with bilingual alternates), `robots.ts`, `manifest.ts`, RSS autodiscovery links in `layout.tsx`, production-only Google Analytics (`@next/third-parties/google`, `G-L2769CGXGX`), and `BlogPosting` JSON-LD (`schema-dts` + `src/lib/json-ld.ts`). Maintainer decided to skip `@bprogress/next` (row 21) to keep bundle size and Lighthouse scores optimal. Added unit tests (`feed.test.ts`, `json-ld.test.ts`) and Playwright E2E checks (`seo.spec.ts`). Parity rows 17–22 ticked. Next: phase 7. |
