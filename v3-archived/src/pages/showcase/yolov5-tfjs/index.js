@@ -183,7 +183,7 @@ const YOLOv5OD = () => {
             {metadata.description}{" "}
             <strong>
               <a
-                href="https://github.com/Hyuto/Hyuto.github.io/tree/master/v3-beta/src/pages/showcase/yolov5-tfjs"
+                href="https://github.com/Hyuto/Hyuto.github.io/tree/master/v3-archived/src/pages/showcase/yolov5-tfjs"
                 rel="noreferrer"
                 target="_blank"
               >

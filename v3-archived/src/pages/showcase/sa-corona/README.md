@@ -23,7 +23,7 @@ Visit my repository to access all data related to this project.
 
 |                      |                                                                          Link                                                                          |
 | :------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------: |
-| `onnx` model         | [![Github](https://img.shields.io/badge/Github-black?logo=github)](https://github.com/Hyuto/Hyuto.github.io/tree/master/v3-beta/static/model/sa-model) |
+| `onnx` model         | [![Github](https://img.shields.io/badge/Github-black?logo=github)](https://github.com/Hyuto/Hyuto.github.io/tree/master/v3-archived/static/model/sa-model) |
 | `scikit-learn` model |  [![Github](https://img.shields.io/badge/Github-black?logo=github)](https://github.com/Hyuto/Analisis-Sentimen-Corona-DKI-Jakarta/tree/master/model)   |
 
 ## Step to reproduce

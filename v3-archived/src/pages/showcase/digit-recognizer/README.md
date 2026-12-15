@@ -24,7 +24,7 @@ View notebook to create and train `tensorflow[keras]` model on MNIST hand-draw d
 |                           |                                                                              Link                                                                              |
 | :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------: |
 | `tensorflow[keras]` model |            [![kaggle](https://img.shields.io/badge/Kaggle-blue?logo=kaggle)](https://www.kaggle.com/code/wahyusetianto/cnn-keras-cv-0-996-tpu/data)            |
-| `tensorflow.js` model     | [![Github](https://img.shields.io/badge/Github-black?logo=github)](https://github.com/Hyuto/Hyuto.github.io/tree/master/v3-beta/static/model/digit-recognizer) |
+| `tensorflow.js` model     | [![Github](https://img.shields.io/badge/Github-black?logo=github)](https://github.com/Hyuto/Hyuto.github.io/tree/master/v3-archived/static/model/digit-recognizer) |
 
 ## Step to reproduce
 

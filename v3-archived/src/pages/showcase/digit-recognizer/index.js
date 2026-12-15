@@ -74,7 +74,7 @@ const DigitRecognizer = () => {
             Augmentation with 99.62% of accuracy{" "}
             <strong>
               <a
-                href="https://github.com/Hyuto/Hyuto.github.io/tree/master/v3-beta/src/pages/showcase/digit-recognizer"
+                href="https://github.com/Hyuto/Hyuto.github.io/tree/master/v3-archived/src/pages/showcase/digit-recognizer"
                 rel="noreferrer"
                 target="_blank"
               >
