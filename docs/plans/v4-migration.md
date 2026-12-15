@@ -1,6 +1,6 @@
 # v4 Migration Plan & Implementation Handover
 
-> **Status:** approved 2026-12-15. Phases 0–2 done (dark palette approved); **next: phase 3**.
+> **Status:** approved 2026-12-15. Phases 0–4 done (phases 3–4 awaiting commit); **next: phase 5**.
 > **Audience:** the agent (or person) implementing v4. This document is self-contained: you
 > should not need the chat history that produced it.
 
@@ -711,43 +711,43 @@ Read: [6](#6-ui-specification).
 - [x] **Checkpoint:** screenshots of the shell (375px and 1280px × light and dark) for the
       maintainer's sign-off on the dark palette.
 
-### Phase 3 - Content pipeline
+### Phase 3 - Content pipeline ✅ done
 
 Read: [3.3](#33-content), [4](#4-bilingual-content-id--en), [5.4](#54-content-layer-velite).
 
-- [ ] Copy `v3-archived/src/content/blog/**` → `v4/content/blog/`, `src/content/showcase/*.json` →
+- [x] Copy `v3-archived/src/content/blog/**` → `v4/content/blog/`, `src/content/showcase/*.json` →
       `v4/content/showcase/` (convert title/description to the [4.1](#41-model) shape), `static/`
       files → `v4/public/` (`CV_Wahyu.pdf`, `model/**`). `robots.txt` becomes `app/robots.ts`.
-- [ ] Velite config: collections, schema + validation rules from [4.1](#41-model), MDX plugins,
+- [x] Velite config: collections, schema + validation rules from [4.1](#41-model), MDX plugins,
       TOC, assets. `src/lib/content.ts` with typed queries (`getPosts`, `getPost(slug, locale?)`,
       `getTranslations(slug)`, `getShowcases`, `getAllEntries`).
-- [ ] MDX components: links (external → new tab + `rel`), images, tables wrapper, code block (label,
+- [x] MDX components: links (external → new tab + `rel`), images, tables wrapper, code block (label,
       copy), `div` override for `.tabbed` → `TabbedImages`, iframes, charts (`BarChart`,
       `PieChart`).
-- [ ] Remove the `import` line from `bdc-satria-data-2020/index.mdx`. Fix any MDX v1 → MDX v3
+- [x] Remove the `import` line from `bdc-satria-data-2020/index.mdx`. Fix any MDX v1 → MDX v3
       compile errors with the **smallest possible** edits; list every content edit in the
       progress log. Compare each post against the live site section by section.
-- [ ] Unit tests: tag parsing, translation validation (missing original, same-locale translation),
+- [x] Unit tests: tag parsing, translation validation (missing original, same-locale translation),
       entry merge/sort.
-- [ ] Add the [test fixture translation](#44-test-fixture).
-- [ ] Docs: `docs/content/writing-blog-posts.md`, `docs/content/translations.md`,
+- [x] Add the [test fixture translation](#44-test-fixture).
+- [x] Docs: `docs/content/writing-blog-posts.md`, `docs/content/translations.md`,
       `docs/architecture.md` (first version), `docs/adr/0002-velite.md`,
       `docs/adr/0006-bilingual-content.md`.
 
 Done when: all 4 posts and the fixture translation build and render correctly (math, code
 highlighting in both themes, tabs, images, tables, iframes, anchors, charts).
 
-### Phase 4 - Pages
+### Phase 4 - Pages ✅ done
 
 Read: [4.2–4.3](#42-urls), [6.3–6.4](#63-pages), [8](#8-v3--v4-parity-checklist) rows 1–13.
 
-- [ ] Home with tag filter (v3 URL format), language filter, remembered language, cards, RSS link.
-- [ ] Post page (original + translation routes, `generateStaticParams`, `dynamicParams = false`),
+- [x] Home with tag filter (v3 URL format), language filter, remembered language, cards, RSS link.
+- [x] Post page (original + translation routes, `generateStaticParams`, `dynamicParams = false`),
       TOC rail + sheet, scroll-to-top, tags, bio, prev/next, language switcher, comments
       ([4.3](#43-reader-experience) for Disqus config; load the script only on first open).
-- [ ] About, 404.
-- [ ] Per-page metadata (title, description, canonical, hreflang, OG).
-- [ ] E2E: tag filter add/remove and URL, language filter, language switcher, TOC sheet on mobile,
+- [x] About, 404.
+- [x] Per-page metadata (title, description, canonical, hreflang, OG).
+- [x] E2E: tag filter add/remove and URL, language filter, language switcher, TOC sheet on mobile,
       theme toggle persists across navigation, no horizontal scroll at 320/375px.
 
 Done when: parity rows 1–13 ticked.
@@ -982,3 +982,5 @@ plan and why, content edits, open issues, parity rows ticked.
 | 2026-12-15 | 0     | Plan approved. `v3-beta` → `v3-archived`; agent files untracked/gitignored; docs skeleton; `git-commit` skill installed locally. `yarn build` of v3-archived not run (needs Node ≤ 18). Next: phase 1. |
 | 2026-12-15 | 1     | Scaffolded `v4/` (Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, TypeScript 5.9.3, pnpm 12.11.2, exact pinned deps). Configured static export (`next.config.ts`), strict tsconfig, ESLint flat config (+ showcase import boundary), Prettier, Lefthook, Knip, Vitest + Testing Library, Playwright + axe-core smoke tests (375px & 1280px × light & dark), `.github/workflows/ci.yml`, root `.gitignore`, and Phase 1 docs/ADRs. Deviations: kept Next 16.5's `@tailwindcss/turbopack` loader instead of `@tailwindcss/postcss`; `typecheck` runs `next typegen && tsc --noEmit` for clean CI checkouts; `pnpm-workspace.yaml` sets `allowBuilds` to `false` for `lefthook`/`sharp`/`unrs-resolver`. All local checks pass; awaiting maintainer OK to commit and push `v4-dev` for CI verification. Next: phase 2. |
 | 2026-12-15 | 2     | Built design system & layout shell: `Montserrat` + `Merriweather` via `next/font/google`, CSS-variable tokens (light v3 baseline + proposed dark palette) in `src/styles/globals.css` with `@tailwindcss/typography`, Shiki dual-theme & KaTeX hooks, reduced-motion rules, shadcn/ui config + primitives (`button`, `badge`, `dropdown-menu`, `separator`), `site.ts`, `ThemeProvider`, `SkipLink`, `SiteHeader`, `ThemeToggle`, `SiteFooter`, `Bio` (copied v3 `profile-pic.png` & `icon.png`), root metadata + `colorScheme` viewport, and docs (`styling-and-theming.md`, ADR `0003-tailwind-v4.md`). Parity row 4 (`Bio`) landed. Inline text links underlined by default to pass WCAG 1.4.1 (`link-in-text-block`). Remaining shadcn primitives deferred until phases 3–5 to keep `knip` clean. All checks + Playwright/axe (320px/375px/1280px × light/dark) pass; dark palette approved by maintainer. Next: phase 3. |
+| 2026-12-15 | 3     | Built Velite content pipeline (`velite.config.ts`) and MDX rendering layer: copied 4 blog posts, 3 bilingual showcase JSONs, `CV_Wahyu.pdf`, and `model/**`; added `src/i18n/locales.ts`, `src/lib/{content-helpers,content,entries,date}.ts`, `Tabs` UI primitive, `MdxContent`, `mdxComponents`, `CodeBlock` (language header + copy), `TabbedImages` (via `remarkTabbedImages` AST rewrite of `<div className="tabbed">`), theme-aware `BarChart`/`PieChart`, test fixture `bdc-satria-data-2021/index.en.mdx`, minimal `/blog/[slug]` + `/blog/[slug]/[locale]` routes for verification, unit + E2E tests, and Phase 3 docs/ADRs (`writing-blog-posts.md`, `translations.md`, `architecture.md`, ADR `0002`, ADR `0006`). Content edits (MDX v1 → v3): removed `./plot-bdc` import and fenced 2 indented notebook outputs (`<class 'pandas...'>`, `<tensorflow...Topology...>`) in `bdc-satria-data-2020/index.mdx`; fenced 1 indented notebook output (`<tensorflow...CheckpointLoadStatus...>`) in `machine-translation-en-jp-seq2seq-tf/index.mdx`. Fixed bare ISO dates as UTC so build dates do not shift across timezones; approved `esbuild` in `pnpm-workspace.yaml`; ignored `AGENTS.md` in `v4/.prettierignore` (auto-written by `next dev`). Parity rows 6, 7, and 22 (partial: `CV_Wahyu.pdf` & `model/**`) landed. Next: phase 4. |
+| 2026-12-15 | 4     | Built all core pages and interactive chrome: Home (`EntryFilters` + `PostCard` with `nuqs` `parseAsNativeArrayOf` for v3 `?tags=a&tags=b` URL parity, All/ID/EN filter + `hyuto:lang` localStorage restore, empty state), Post (`PostView`, desktop sticky right TOC rail ≥ `xl` + mobile bottom `Sheet` TOC, `ScrollToTop`, `LanguageSwitcher`, `PostNav`, tags linking to `/?tags=`, lazy Disqus `Comments` toggle keyed by original `/blog/<slug>/`), About (`/about/` with 200px avatar, GitHub/Kaggle/LinkedIn inline SVGs, verbatim bio, `/CV_Wahyu.pdf`), 404 (`not-found.tsx` → `404.html`), and per-page SEO + `hreflang` (`src/i18n/hreflang.ts`). Added `v4/scripts/normalize-export-segments.mjs` to work around a Windows-only Next.js 16.5 static export bug (`path.relative` backslashes creating nested `__next.*` folders instead of flat `.txt` segment files; no-op on Linux CI). Parity rows 1–13 ticked. Next: phase 5. |
