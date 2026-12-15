@@ -2,16 +2,17 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const VIEWPORTS = [
-  { name: "mobile", width: 375, height: 812 },
-  { name: "desktop", width: 1280, height: 720 },
+  { name: "mobile-320", width: 320, height: 640 },
+  { name: "mobile-375", width: 375, height: 812 },
+  { name: "desktop-1280", width: 1280, height: 720 },
 ] as const;
 
-const COLOR_SCHEMES = ["light", "dark"] as const;
+const THEMES = ["light", "dark"] as const;
 
-test.describe("Home smoke test", () => {
+test.describe("Shell & theming smoke test", () => {
   for (const viewport of VIEWPORTS) {
-    for (const colorScheme of COLOR_SCHEMES) {
-      test(`renders cleanly on ${viewport.name} (${colorScheme})`, async ({ page }) => {
+    for (const theme of THEMES) {
+      test(`renders cleanly on ${viewport.name} (${theme})`, async ({ page }) => {
         const consoleErrors: string[] = [];
         const pageErrors: string[] = [];
 
@@ -25,12 +26,22 @@ test.describe("Home smoke test", () => {
         });
 
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
-        await page.emulateMedia({ colorScheme });
+        await page.emulateMedia({ colorScheme: theme });
 
         const response = await page.goto("/");
         expect(response?.status()).toBe(200);
 
         await expect(page.getByRole("heading", { level: 1, name: "Hyuto's Blog" })).toBeVisible();
+        await expect(page.getByRole("main")).toBeVisible();
+        await expect(page.getByRole("contentinfo")).toBeVisible();
+
+        // Verify next-themes applies the expected dark class on <html>
+        const htmlClass = await page.locator("html").getAttribute("class");
+        if (theme === "dark") {
+          expect(htmlClass).toContain("dark");
+        } else {
+          expect(htmlClass ?? "").not.toContain("dark");
+        }
 
         const hasHorizontalOverflow = await page.evaluate(
           () => document.documentElement.scrollWidth > window.innerWidth,
@@ -48,4 +59,23 @@ test.describe("Home smoke test", () => {
       });
     }
   }
+
+  test("theme toggle switches between light, dark, and system", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+
+    const toggle = page.getByRole("button", { name: "Change color theme" });
+    await toggle.click();
+    await page.getByRole("menuitemradio", { name: "Dark" }).click();
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+
+    await toggle.click();
+    await page.getByRole("menuitemradio", { name: "Light" }).click();
+    await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+
+    await toggle.click();
+    await page.getByRole("menuitemradio", { name: "System" }).click();
+    await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+  });
 });

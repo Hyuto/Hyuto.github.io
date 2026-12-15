@@ -1,5 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { siteConfig } from "@/config/site";
 import HomePage from "./page";
 
 afterEach(() => {
@@ -7,12 +9,22 @@ afterEach(() => {
 });
 
 describe("HomePage", () => {
-  it("renders the blog heading inside the main landmark", () => {
+  it("renders the author bio and link to about page", () => {
     render(<HomePage />);
 
-    const main = screen.getByRole("main");
-    const heading = screen.getByRole("heading", { level: 1, name: "Hyuto's Blog" });
+    expect(screen.getByText(siteConfig.author.name)).toBeTruthy();
+    const aboutLink = screen.getByRole("link", { name: "About me!" });
+    expect(aboutLink.getAttribute("href")).toMatch(/^\/about\/?$/);
+  });
+});
 
-    expect(main.contains(heading)).toBe(true);
+describe("SiteFooter", () => {
+  it("renders copyright, Next.js link, and RSS link", () => {
+    render(<SiteFooter />);
+
+    expect(screen.getByRole("link", { name: "Next.js" }).getAttribute("href")).toBe(
+      "https://nextjs.org",
+    );
+    expect(screen.getByRole("link", { name: "RSS Feed" }).getAttribute("href")).toBe("/rss.xml");
   });
 });
