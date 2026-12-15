@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { parseAsNativeArrayOf, parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
-import { useEffect, useMemo, useRef } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { isLocale, LOCALES, LOCALE_SHORT_LABELS, type Locale } from "@/i18n/locales";
 import { cn } from "@/lib/cn";
@@ -14,10 +14,37 @@ const LANG_STORAGE_KEY = "hyuto:lang";
 const tagsParser = parseAsNativeArrayOf(parseAsString);
 const langParser = parseAsStringLiteral(LOCALES);
 
-export function EntryFilters({ entries }: { entries: readonly ContentEntry[] }) {
-  const [tags, setTags] = useQueryState("tags", tagsParser);
-  const [lang, setLang] = useQueryState("lang", langParser);
+interface QueryBridgeHandle {
+  setTags: (value: string[] | null) => Promise<URLSearchParams>;
+  setLang: (value: Locale | null) => Promise<URLSearchParams>;
+}
+
+/**
+ * Isolates nuqs `useQueryState` (which reads `useSearchParams` and suspends during static export)
+ * inside a tiny zero-DOM Suspense boundary so the visible entry list stays mounted in SSR HTML
+ * without unmount/remount on hydration (preserving first-paint LCP).
+ */
+function FilterQueryBridge({
+  onSync,
+  onRegister,
+}: {
+  onSync: (tags: readonly string[], lang: Locale | null) => void;
+  onRegister: (handle: QueryBridgeHandle) => void;
+}) {
+  const [urlTags, setUrlTags] = useQueryState("tags", tagsParser);
+  const [urlLang, setUrlLang] = useQueryState("lang", langParser);
   const restoredRef = useRef(false);
+
+  useEffect(() => {
+    onRegister({
+      setTags: (value) => setUrlTags(value),
+      setLang: (value) => setUrlLang(value),
+    });
+  }, [onRegister, setUrlTags, setUrlLang]);
+
+  useEffect(() => {
+    onSync(urlTags, urlLang);
+  }, [onSync, urlTags, urlLang]);
 
   // Restore remembered language only when landing on `/` with no query parameters.
   useEffect(() => {
@@ -31,12 +58,29 @@ export function EntryFilters({ entries }: { entries: readonly ContentEntry[] }) 
     try {
       const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
       if (stored && isLocale(stored)) {
-        void setLang(stored, { history: "replace" });
+        void setUrlLang(stored, { history: "replace" });
       }
     } catch {
       // Storage unavailable (private browsing / blocked storage)
     }
-  }, [setLang]);
+  }, [setUrlLang]);
+
+  return null;
+}
+
+export function EntryFilters({ entries }: { entries: readonly ContentEntry[] }) {
+  const [tags, setTagsState] = useState<readonly string[]>([]);
+  const [lang, setLangState] = useState<Locale | null>(null);
+  const bridgeRef = useRef<QueryBridgeHandle | null>(null);
+
+  const handleRegister = useCallback((handle: QueryBridgeHandle) => {
+    bridgeRef.current = handle;
+  }, []);
+
+  const handleSync = useCallback((nextTags: readonly string[], nextLang: Locale | null) => {
+    setTagsState(nextTags);
+    setLangState(nextLang);
+  }, []);
 
   function handleSelectLang(nextLang: Locale | null) {
     try {
@@ -48,30 +92,36 @@ export function EntryFilters({ entries }: { entries: readonly ContentEntry[] }) 
     } catch {
       // Ignore storage errors; still update URL state
     }
-    void setLang(nextLang);
+    setLangState(nextLang);
+    void bridgeRef.current?.setLang(nextLang);
   }
 
   function handleAddTag(tag: string) {
     if (tags.includes(tag)) return;
-    void setTags([...tags, tag]);
+    const next = [...tags, tag];
+    setTagsState(next);
+    void bridgeRef.current?.setTags(next);
   }
 
   function handleRemoveTag(tagToRemove: string) {
     const next = tags.filter((tag) => tag !== tagToRemove);
-    void setTags(next.length > 0 ? next : null);
+    setTagsState(next);
+    void bridgeRef.current?.setTags(next.length > 0 ? next : null);
   }
 
   function handleClearAllTags() {
-    void setTags(null);
+    setTagsState([]);
+    void bridgeRef.current?.setTags(null);
   }
 
-  const filteredEntries = useMemo(
-    () => filterEntries(entries, { tags, lang }),
-    [entries, tags, lang],
-  );
+  const filteredEntries = filterEntries(entries, { tags, lang });
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <FilterQueryBridge onSync={handleSync} onRegister={handleRegister} />
+      </Suspense>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="group"

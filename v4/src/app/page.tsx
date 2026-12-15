@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Bio } from "@/components/layout/bio";
 import { EntryFilters } from "@/components/post/entry-filters";
-import { PostCard } from "@/components/post/post-card";
 import { Separator } from "@/components/ui/separator";
 import { siteConfig } from "@/config/site";
 import { getAllEntries } from "@/lib/content";
@@ -29,19 +27,7 @@ export default function HomePage() {
     <div className="space-y-8">
       <Bio />
       <Separator />
-      <Suspense
-        fallback={
-          <ol className="m-0 list-none space-y-8 p-0">
-            {entries.map((entry) => (
-              <li key={`${entry.kind}:${entry.slug}`}>
-                <PostCard entry={entry} />
-              </li>
-            ))}
-          </ol>
-        }
-      >
-        <EntryFilters entries={entries} />
-      </Suspense>
+      <EntryFilters entries={entries} />
     </div>
   );
 }

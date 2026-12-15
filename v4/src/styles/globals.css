@@ -226,3 +226,9 @@ code[data-theme*=" "] span {
   overflow-y: hidden;
   padding-block: 0.5rem;
 }
+
+/* Skip offscreen layout/paint for far below-the-fold prose blocks in long articles */
+.prose > :nth-child(n + 18) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
+}

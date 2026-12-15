@@ -1,8 +1,8 @@
-import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata, Viewport } from "next";
 import { Merriweather, Montserrat } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
+import { DeferredGoogleAnalytics } from "@/components/layout/deferred-analytics";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SkipLink } from "@/components/layout/skip-link";
@@ -12,7 +12,6 @@ import "@/styles/globals.css";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-montserrat",
   display: "swap",
 });
@@ -70,7 +69,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </NuqsAdapter>
         </ThemeProvider>
         {process.env.NODE_ENV === "production" ? (
-          <GoogleAnalytics gaId={siteConfig.analytics.gaId} />
+          <DeferredGoogleAnalytics gaId={siteConfig.analytics.gaId} />
         ) : null}
       </body>
     </html>
