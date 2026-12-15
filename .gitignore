@@ -5,6 +5,15 @@ build/
 
 build-report.html
 
+# v4 build, content, and test artifacts
+v4/.next/
+v4/out/
+v4/.velite/
+v4/public/static/
+v4/test-results/
+v4/playwright-report/
+v4/coverage/
+
 # AI agent files (kept local, never committed)
 AGENTS.md
 CLAUDE.md
