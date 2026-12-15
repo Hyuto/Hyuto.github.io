@@ -24,6 +24,14 @@ export function YoloV5App() {
   const streamRef = useRef<MediaStream | null>(null);
   const rafIdRef = useRef<number | null>(null);
   const detectingRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const [modelId, setModelId] = useState<YoloModelId>("yolov5n");
   const [threshold, setThreshold] = useState<number>(DEFAULT_THRESHOLD);
@@ -239,6 +247,12 @@ export function YoloV5App() {
         audio: false,
         video: { facingMode: "environment" },
       });
+      if (!mountedRef.current) {
+        for (const track of stream.getTracks()) {
+          track.stop();
+        }
+        return;
+      }
       streamRef.current = stream;
       setActiveSource("webcam");
 
@@ -251,7 +265,9 @@ export function YoloV5App() {
         };
       }
     } catch (err) {
-      setRuntimeError(err instanceof Error ? err.message : "Could not access webcam permission.");
+      if (mountedRef.current) {
+        setRuntimeError(err instanceof Error ? err.message : "Could not access webcam permission.");
+      }
     }
   }
 
