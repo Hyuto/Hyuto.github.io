@@ -1,6 +1,20 @@
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+const STABILITY_RUNS = 20;
+
+/** Reads `tf.memory().numTensors` from the TensorFlow.js engine singleton tfjs-core puts on `window`. */
+async function getTensorCount(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const engine = (window as unknown as { _tfengine?: { memory(): { numTensors: number } } })
+      ._tfengine;
+    if (!engine) {
+      throw new Error("TensorFlow.js engine is not initialised on window._tfengine");
+    }
+    return engine.memory().numTensors;
+  });
+}
 
 const SHOWCASE_ROUTES = [
   { url: "/showcase/digit-recognizer/", heading: "Digit Recognizer" },
@@ -69,6 +83,15 @@ test.describe("Showcase live inference @slow", () => {
 
     await predictBtn.click();
     await expect(page.getByText(/^Prediction : [0-9]$/)).toBeVisible({ timeout: 15_000 });
+    await expect(predictBtn).toBeEnabled();
+
+    // Spec 7.1: tensor count must stay stable across repeated inferences (no leaked tensors).
+    const baselineTensors = await getTensorCount(page);
+    for (let run = 0; run < STABILITY_RUNS; run += 1) {
+      await predictBtn.click();
+      await expect(predictBtn).toBeEnabled();
+    }
+    await expect.poll(() => getTensorCount(page)).toBe(baselineTensors);
 
     await page.getByRole("button", { name: "Clear" }).click();
     await expect(page.getByText(/^Prediction :/)).toHaveCount(0);
@@ -109,6 +132,7 @@ test.describe("Showcase live inference @slow", () => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
 
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("/showcase/yolov5-tfjs/");
 
@@ -118,10 +142,45 @@ test.describe("Showcase live inference @slow", () => {
     const sampleImage = path.resolve(import.meta.dirname, "../../public/images/profile-pic.png");
     await page.locator('input[type="file"]').setInputFiles(sampleImage);
 
-    await expect(page.getByText(/^Detected \d+ object/)).toBeVisible({ timeout: 30_000 });
+    const detectedText = page.getByText(/^Detected \d+ object/);
+    await expect(detectedText).toBeVisible({ timeout: 30_000 });
+
+    // The fixture photo contains a person, so at least one box must be detected and drawn.
+    const detectedCount = Number(
+      /Detected (\d+)/.exec((await detectedText.textContent()) ?? "")?.[1],
+    );
+    expect(detectedCount).toBeGreaterThanOrEqual(1);
+    const boxPixels = await page
+      .locator('canvas[aria-label="Object detection bounding boxes overlay"]')
+      .evaluate((element) => {
+        const canvas = element as HTMLCanvasElement;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return 0;
+        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i] === 0 && data[i + 1] === 255 && data[i + 2] === 0 && data[i + 3] === 255) {
+            count += 1;
+          }
+        }
+        return count;
+      });
+    expect(boxPixels).toBeGreaterThan(0);
 
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(page.getByLabel("Confidence Threshold", { exact: true })).toBeVisible();
+    const thresholdInput = page.getByLabel("Confidence Threshold", { exact: true });
+    await expect(thresholdInput).toBeVisible();
+
+    // Each threshold change re-runs detection on the open image; tensors must not accumulate.
+    const baselineTensors = await getTensorCount(page);
+    for (let run = 0; run < STABILITY_RUNS; run += 1) {
+      await thresholdInput.fill(run % 2 === 0 ? "0.3" : "0.4");
+      await expect(
+        page.getByText(new RegExp(`threshold ${run % 2 === 0 ? "0.30" : "0.40"}`)),
+      ).toBeVisible();
+    }
+    await expect.poll(() => getTensorCount(page), { timeout: 30_000 }).toBe(baselineTensors);
+    await expect(detectedText).toBeVisible();
 
     await page.getByRole("button", { name: "Close local image" }).click();
     await expect(page.getByText(/^Detected \d+ object/)).toHaveCount(0);

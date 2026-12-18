@@ -1,0 +1,12 @@
+# Keep v4 sources LF on every platform so Prettier (endOfLine: "lf") passes on Windows checkouts
+# with core.autocrlf=true. Scoped to v4/ so archived folders keep their committed line endings.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.bin binary
+*.onnx binary

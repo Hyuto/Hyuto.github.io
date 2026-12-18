@@ -5,6 +5,7 @@ import {
   getAllTranslationParams,
   getPost,
   getPosts,
+  getShowcase,
   getShowcases,
   getTranslations,
 } from "./content";
@@ -52,5 +53,15 @@ describe("content queries", () => {
     const oldest = getAdjacentPosts("machine-translation-en-jp-seq2seq-tf");
     expect(oldest.previous).toBeUndefined();
     expect(oldest.next?.slug).toBe("cnn-keras-cv-0-996-tpu");
+  });
+
+  it("resolves showcase page metadata from the content layer", () => {
+    expect(getShowcase("sa-corona")).toEqual({
+      slug: "sa-corona",
+      title: "Sentiment Detector [ID]",
+      description: "Sentiment detector built with focused corona topic dataset using SVM",
+      permalink: "/showcase/sa-corona/",
+    });
+    expect(() => getShowcase("does-not-exist")).toThrow(/Unknown showcase/);
   });
 });
