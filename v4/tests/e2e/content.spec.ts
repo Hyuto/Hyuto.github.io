@@ -84,7 +84,11 @@ test.describe("MDX content rendering", () => {
     const img = page.locator("article img[src*='arsitektur-model-gender']").first();
     await img.scrollIntoViewIfNeeded();
     await expect(img).toBeVisible();
-    const naturalWidth = await img.evaluate((el: HTMLImageElement) => el.naturalWidth);
-    expect(naturalWidth).toBeGreaterThan(0);
+    // Intrinsic width/height reserve the box before the lazy image loads, so wait for the pixels.
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
+    await expect(img).toHaveAttribute("width", /^\d+$/);
+    await expect(img).toHaveAttribute("height", /^\d+$/);
   });
 });

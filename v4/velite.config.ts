@@ -4,7 +4,8 @@ import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
-import { defineCollection, defineConfig, s } from "velite";
+import { readFile } from "node:fs/promises";
+import { assets, defineCollection, defineConfig, getImageMetadata, s } from "velite";
 import {
   extractLocaleFromTranslationPath,
   extractSlugFromBlogPath,
@@ -51,6 +52,99 @@ function remarkTabbedImages() {
 
   return (tree: AstNode) => {
     visit(tree);
+  };
+}
+
+const ASSET_BASE_URL = "/static/";
+
+interface ImageSize {
+  width: number;
+  height: number;
+}
+
+const imageSizeCache = new Map<string, Promise<ImageSize | null>>();
+
+function readImageSize(sourcePath: string): Promise<ImageSize | null> {
+  let cached = imageSizeCache.get(sourcePath);
+  if (!cached) {
+    cached = readFile(sourcePath)
+      .then((buffer) => getImageMetadata(buffer))
+      .then((metadata) => (metadata ? { width: metadata.width, height: metadata.height } : null));
+    imageSizeCache.set(sourcePath, cached);
+  }
+  return cached;
+}
+
+interface MdastImageNode {
+  type?: string;
+  name?: string;
+  url?: string;
+  attributes?: MdxJsxAttribute[];
+  data?: { hProperties?: Record<string, unknown> };
+  children?: MdastImageNode[];
+}
+
+/**
+ * Adds intrinsic `width`/`height` to post images so the browser reserves their space (no layout
+ * shift). Runs after Velite's `remarkCopyLinkedFiles`, which has already rewritten relative image
+ * URLs to `/static/<name>`; Velite's `assets` map resolves that name back to the source file.
+ */
+function remarkImageDimensions() {
+  function resolveSource(url: unknown): string | undefined {
+    if (typeof url !== "string" || !url.startsWith(ASSET_BASE_URL)) return undefined;
+    const name = url.slice(ASSET_BASE_URL.length).split(/[?#]/)[0] ?? "";
+    return assets.get(name);
+  }
+
+  function collect(node: MdastImageNode, tasks: Promise<void>[]): void {
+    if (node.type === "image") {
+      const source = resolveSource(node.url);
+      if (source) {
+        tasks.push(
+          readImageSize(source).then((size) => {
+            if (!size) return;
+            node.data = {
+              ...node.data,
+              hProperties: { ...node.data?.hProperties, width: size.width, height: size.height },
+            };
+          }),
+        );
+      }
+    } else if (
+      (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") &&
+      node.name === "img" &&
+      Array.isArray(node.attributes)
+    ) {
+      const attributes = node.attributes;
+      const srcAttr = attributes.find(
+        (attr) => attr.type === "mdxJsxAttribute" && attr.name === "src",
+      );
+      const hasSize = attributes.some((attr) => attr.name === "width" || attr.name === "height");
+      const source = hasSize ? undefined : resolveSource(srcAttr?.value);
+      if (source) {
+        tasks.push(
+          readImageSize(source).then((size) => {
+            if (!size) return;
+            attributes.push(
+              { type: "mdxJsxAttribute", name: "width", value: String(size.width) },
+              { type: "mdxJsxAttribute", name: "height", value: String(size.height) },
+            );
+          }),
+        );
+      }
+    }
+
+    if (Array.isArray(node.children)) {
+      for (const child of node.children) {
+        collect(child, tasks);
+      }
+    }
+  }
+
+  return async (tree: MdastImageNode) => {
+    const tasks: Promise<void>[] = [];
+    collect(tree, tasks);
+    await Promise.all(tasks);
   };
 }
 
@@ -174,7 +268,7 @@ export default defineConfig({
   output: {
     data: ".velite",
     assets: "public/static",
-    base: "/static/",
+    base: ASSET_BASE_URL,
     name: "[name]-[hash:6].[ext]",
     clean: true,
   },
@@ -186,7 +280,7 @@ export default defineConfig({
   mdx: {
     gfm: true,
     copyLinkedFiles: true,
-    remarkPlugins: [remarkGfm, remarkMath, remarkTabbedImages],
+    remarkPlugins: [remarkGfm, remarkMath, remarkTabbedImages, remarkImageDimensions],
     rehypePlugins: [
       rehypeSlug,
       [rehypeAutolinkHeadings, { behavior: "wrap" }],

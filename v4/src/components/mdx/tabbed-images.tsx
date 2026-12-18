@@ -7,6 +7,13 @@ interface TabImageItem {
   src: string;
   alt: string;
   id: string;
+  width?: number;
+  height?: number;
+}
+
+function toDimension(value: unknown): number | undefined {
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 function extractImages(children: ReactNode): TabImageItem[] {
@@ -14,7 +21,13 @@ function extractImages(children: ReactNode): TabImageItem[] {
 
   Children.forEach(children, (child) => {
     if (!isValidElement(child)) return;
-    const element = child as ReactElement<{ src?: unknown; alt?: unknown; children?: ReactNode }>;
+    const element = child as ReactElement<{
+      src?: unknown;
+      alt?: unknown;
+      width?: unknown;
+      height?: unknown;
+      children?: ReactNode;
+    }>;
     if (typeof element.props.src === "string" && element.props.src.length > 0) {
       const index = items.length;
       const alt =
@@ -25,6 +38,8 @@ function extractImages(children: ReactNode): TabImageItem[] {
         src: element.props.src,
         alt,
         id: `tab-${index}`,
+        width: toDimension(element.props.width),
+        height: toDimension(element.props.height),
       });
     } else if (element.props.children) {
       items.push(...extractImages(element.props.children));
@@ -59,6 +74,8 @@ export function TabbedImages({ children }: { children?: ReactNode }) {
               <img
                 src={image.src}
                 alt={image.alt}
+                width={image.width}
+                height={image.height}
                 loading="lazy"
                 className="border-border mx-auto block h-auto max-w-full rounded-md border sm:max-w-[630px]"
               />
