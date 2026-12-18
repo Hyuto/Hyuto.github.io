@@ -7,6 +7,7 @@ import {
   type Showcase,
 } from "#content";
 import type { Locale } from "@/i18n/locales";
+import { resolveLocalizedText } from "./content-helpers";
 import { mergeAndSortEntries, type ContentEntry } from "./entries";
 
 export interface ResolvedPost {
@@ -90,6 +91,30 @@ export function getPost(slug: string, locale?: Locale): ResolvedPost | undefined
 
 export function getShowcases(): Showcase[] {
   return [...showcases].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
+
+export interface ResolvedShowcase {
+  slug: string;
+  title: string;
+  description: string;
+  permalink: string;
+}
+
+/**
+ * Showcase page copy comes from `content/showcase/<slug>.json` (the showcase app UI is English, so
+ * English text is preferred). Throws at build time if the slug has no metadata file.
+ */
+export function getShowcase(slug: string): ResolvedShowcase {
+  const showcase = showcases.find((item) => item.slug === slug);
+  if (!showcase) {
+    throw new Error(`Unknown showcase "${slug}": missing content/showcase/${slug}.json.`);
+  }
+  return {
+    slug: showcase.slug,
+    title: resolveLocalizedText(showcase.title, "en").value,
+    description: resolveLocalizedText(showcase.description, "en").value,
+    permalink: showcase.permalink,
+  };
 }
 
 export function getAllEntries(): ContentEntry[] {

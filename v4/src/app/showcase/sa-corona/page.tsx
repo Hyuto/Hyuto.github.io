@@ -1,30 +1,17 @@
 import type { Metadata } from "next";
 import { ShowcaseShell } from "@/components/showcase/showcase-shell";
-import { siteConfig } from "@/config/site";
 import { SentimentDetectorLoader } from "@/features/showcase/sa-corona/loader";
+import { getShowcase } from "@/lib/content";
+import { buildShowcaseMetadata } from "@/lib/showcase-metadata";
 
-const TITLE = "Sentiment Detector [ID]";
-const DESCRIPTION = "Sentiment detector built with focused corona topic dataset using SVM";
+const showcase = getShowcase("sa-corona");
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: {
-    canonical: "/showcase/sa-corona/",
-  },
-  openGraph: {
-    type: "website",
-    url: `${siteConfig.url}/showcase/sa-corona/`,
-    title: `${TITLE} | ${siteConfig.title}`,
-    description: DESCRIPTION,
-    siteName: siteConfig.title,
-  },
-};
+export const metadata: Metadata = buildShowcaseMetadata(showcase);
 
 export default function SentimentDetectorPage() {
   return (
     <ShowcaseShell
-      title={TITLE}
+      title={showcase.title}
       intro={
         <>
           Sentiment detector using TF-IDF and SVM trained with Indonesian twitter dataset on corona
