@@ -24,6 +24,8 @@ export function YoloV5App() {
   const streamRef = useRef<MediaStream | null>(null);
   const rafIdRef = useRef<number | null>(null);
   const detectingRef = useRef(false);
+  const imageDetectingRef = useRef(false);
+  const imageDetectPendingRef = useRef(false);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -88,7 +90,7 @@ export function YoloV5App() {
     setDetectionCount(null);
   }, []);
 
-  const detectCurrentImage = useCallback(async () => {
+  const detectImageOnce = useCallback(async () => {
     const model = modelRef.current;
     const img = imageRef.current;
     const canvas = canvasRef.current;
@@ -117,6 +119,26 @@ export function YoloV5App() {
       setRuntimeError(err instanceof Error ? err.message : "Failed to run object detection.");
     }
   }, []);
+
+  // Coalesce requests: while an inference runs, further requests (e.g. dragging the threshold
+  // slider) collapse into one follow-up run that reads the latest settings from refs. This avoids
+  // queuing many concurrent inferences and drawing a stale result last.
+  const detectCurrentImage = useCallback(async () => {
+    if (imageDetectingRef.current) {
+      imageDetectPendingRef.current = true;
+      return;
+    }
+
+    imageDetectingRef.current = true;
+    try {
+      do {
+        imageDetectPendingRef.current = false;
+        await detectImageOnce();
+      } while (imageDetectPendingRef.current && mountedRef.current);
+    } finally {
+      imageDetectingRef.current = false;
+    }
+  }, [detectImageOnce]);
 
   // Re-run detection on an open static image when threshold or class filters change.
   useEffect(() => {
