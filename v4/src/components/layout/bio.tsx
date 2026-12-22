@@ -19,7 +19,7 @@ export function Bio() {
           className="border-border size-[50px] rounded-full border object-cover"
         />
       </Link>
-      <p className="text-foreground m-0 text-sm leading-relaxed sm:text-base">
+      <p className="text-foreground text-sm leading-relaxed sm:text-base">
         Written by <strong className="text-heading font-bold">{siteConfig.author.name}</strong>{" "}
         {siteConfig.author.summary}{" "}
         <Link

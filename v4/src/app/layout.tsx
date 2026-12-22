@@ -59,7 +59,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeProvider>
           <NuqsAdapter>
             <SkipLink />
-            <div className="mx-auto flex min-h-dvh w-full max-w-[42rem] flex-col px-5 pt-8 pb-4 sm:pt-10">
+            <div className="mx-auto flex min-h-dvh w-full max-w-[42rem] flex-col px-5 pt-6 pb-4 sm:pt-8">
               <SiteHeader />
               <main id="main" tabIndex={-1} className="flex-1 outline-none">
                 {children}

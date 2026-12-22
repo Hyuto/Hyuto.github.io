@@ -10,9 +10,9 @@ export function SiteHeader() {
   const isRootPath = pathname === "/";
 
   return (
-    <header className="mb-10 flex items-center justify-between gap-4 sm:mb-12">
+    <header className="mb-6 flex items-center justify-between gap-4 sm:mb-8">
       {isRootPath ? (
-        <h1 className="text-heading-strong m-0 font-sans text-[2.25rem] leading-[1.1] font-black tracking-tight sm:text-[2.986rem]">
+        <h1 className="text-heading-strong font-sans text-[2.25rem] leading-[1.1] font-black tracking-tight sm:text-[2.986rem]">
           <Link href="/" className="text-inherit no-underline hover:no-underline">
             {siteConfig.title}
           </Link>
@@ -20,7 +20,7 @@ export function SiteHeader() {
       ) : (
         <Link
           href="/"
-          className="text-primary font-sans text-[1.2rem] font-bold tracking-tight no-underline hover:underline"
+          className="tap-target text-primary font-sans text-[1.2rem] font-bold tracking-tight no-underline hover:underline"
         >
           {siteConfig.title}
         </Link>

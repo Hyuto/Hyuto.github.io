@@ -52,13 +52,13 @@ const SOCIAL_LINKS = [
 
 export default function AboutPage() {
   return (
-    <div className="space-y-8">
-      <h1 className="text-heading-strong m-0 text-center font-sans text-[2.074rem] leading-[1.15] font-black tracking-tight sm:text-[2.488rem]">
+    <div className="flex flex-col gap-6">
+      <h1 className="text-heading-strong text-center font-sans text-[2.074rem] leading-[1.15] font-black tracking-tight sm:text-[2.488rem]">
         About Me!
       </h1>
 
-      <section aria-label="Profile" className="flex flex-col items-center space-y-6">
-        <div className="flex flex-col items-center space-y-4 text-center">
+      <section aria-label="Profile" className="flex flex-col items-center gap-6">
+        <div className="flex flex-col items-center gap-3 text-center">
           <Image
             src="/images/profile-pic.png"
             alt={siteConfig.author.name}
@@ -67,12 +67,12 @@ export default function AboutPage() {
             priority
             className="border-border size-[200px] rounded-full border object-cover"
           />
-          <h2 className="text-heading m-0 font-sans text-[1.44rem] font-bold">
+          <h2 className="text-heading font-sans text-[1.44rem] font-bold">
             {siteConfig.author.name}
           </h2>
-          <ul className="m-0 flex list-none items-center justify-center gap-2 p-0">
+          <ul className="flex list-none items-center justify-center gap-2 p-0">
             {SOCIAL_LINKS.map(({ name, href, Icon }) => (
-              <li key={name} className="m-0">
+              <li key={name}>
                 <a
                   href={href}
                   target="_blank"
@@ -87,7 +87,7 @@ export default function AboutPage() {
           </ul>
         </div>
 
-        <p className="text-foreground m-0 text-base leading-relaxed">
+        <p className="text-foreground text-base leading-relaxed">
           I am a Data Enthusiast who has a deep interest in data field. I believe with decision made
           based on data can have more impact in solving problems in real world. I have a lot of
           experience in processing data to gain insight and solve problems with various method (such
@@ -106,7 +106,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <div className="pt-2">
+      <div>
         <Link
           href="/"
           className="text-primary inline-flex min-h-11 items-center gap-2 font-sans text-sm no-underline hover:underline"

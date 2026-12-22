@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 
 export default function NotFoundPage() {
   return (
-    <div className="space-y-4 py-8">
-      <h1 className="text-heading-strong m-0 font-sans text-[2.074rem] leading-[1.15] font-black tracking-tight sm:text-[2.488rem]">
+    <div className="flex flex-col gap-2 py-6">
+      <h1 className="text-heading-strong font-sans text-[2.074rem] leading-[1.15] font-black tracking-tight sm:text-[2.488rem]">
         404: Not Found
       </h1>
-      <p className="text-foreground m-0 text-base">You just hit a route that doesn&apos;t exist.</p>
+      <p className="text-foreground text-base">You just hit a route that doesn&apos;t exist.</p>
       <div className="pt-2">
         <Link
           href="/"
