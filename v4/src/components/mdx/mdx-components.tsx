@@ -1,7 +1,8 @@
 import Link from "next/link";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { BarChart, PieChart } from "./charts";
 import { CodeBlock } from "./code-block";
+import { OutputText } from "./output-text";
 import { TabbedImages } from "./tabbed-images";
 
 function MdxLink({ href = "", children, ...props }: ComponentProps<"a">) {
@@ -58,17 +59,39 @@ function MdxImage({ src, alt = "", className, ...props }: ComponentProps<"img">)
       loading="lazy"
       className={
         className ??
-        "border-border mx-auto my-6 block h-auto max-w-full rounded-md border sm:max-w-[630px]"
+        "border-border bg-figure mx-auto my-6 block h-auto max-w-full rounded-md border"
       }
       {...props}
     />
   );
 }
 
+function NotebookOutput({ children }: { children?: ReactNode }) {
+  return (
+    <div
+      role="group"
+      aria-label="Cell output"
+      data-notebook-output=""
+      className="border-primary/50 my-6 flex flex-col gap-3 border-l-2 pl-4"
+    >
+      <span
+        aria-hidden="true"
+        className="text-muted-foreground font-sans text-xs leading-none font-semibold"
+      >
+        Output
+      </span>
+      {children}
+    </div>
+  );
+}
+
 function MdxTable({ children, ...props }: ComponentProps<"table">) {
   return (
-    <div tabIndex={0} className="my-6 w-full overflow-x-auto">
-      <table className="w-full border-collapse" {...props}>
+    <div
+      tabIndex={0}
+      className="border-border my-6 w-full overflow-x-auto rounded-md border focus-visible:-outline-offset-2"
+    >
+      <table className="border-collapse" {...props}>
         {children}
       </table>
     </div>
@@ -89,6 +112,8 @@ export const mdxComponents = {
   table: MdxTable,
   iframe: MdxIframe,
   pre: CodeBlock,
+  NotebookOutput,
+  OutputText,
   TabbedImages,
   BarChart,
   PieChart,

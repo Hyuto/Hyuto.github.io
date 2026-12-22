@@ -28,8 +28,7 @@ function getLanguage(props: PreProps): string | null {
 
 export function CodeBlock({ className, children, tabIndex, ...props }: PreProps) {
   const rawLanguage = getLanguage({ className, children, ...props });
-  const languageLabel =
-    rawLanguage && rawLanguage !== "text" && rawLanguage !== "plaintext" ? rawLanguage : null;
+  const isPlainText = !rawLanguage || rawLanguage === "text" || rawLanguage === "plaintext";
 
   return (
     <div
@@ -37,13 +36,13 @@ export function CodeBlock({ className, children, tabIndex, ...props }: PreProps)
       className="not-prose border-border bg-code-background my-6 overflow-hidden rounded-md border"
     >
       <div className="border-border text-muted-foreground flex items-center justify-between gap-2 border-b px-3 py-1.5 font-mono text-xs">
-        <span>{languageLabel ? `$ ${languageLabel}` : "$ output"}</span>
+        <span>{isPlainText ? "text" : `$ ${rawLanguage}`}</span>
         <CopyCodeButton />
       </div>
       <pre
         tabIndex={tabIndex ?? 0}
         className={cn(
-          "bg-code-background m-0 overflow-x-auto p-4 font-mono text-[0.875rem] leading-relaxed",
+          "bg-code-background m-0 overflow-x-auto p-4 font-mono text-[0.875rem] leading-relaxed focus-visible:-outline-offset-2",
           className,
         )}
         {...props}

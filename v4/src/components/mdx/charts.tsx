@@ -58,7 +58,7 @@ function DeferredChartFrame({
     <div
       ref={containerRef}
       data-mdx-chart=""
-      className={`not-prose border-border bg-background my-8 w-full rounded-md border p-4 ${heightClassName}`}
+      className={`not-prose border-border bg-background my-6 w-full rounded-md border p-4 ${heightClassName}`}
     >
       {visible ? children : null}
     </div>

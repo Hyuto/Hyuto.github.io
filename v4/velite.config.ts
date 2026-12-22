@@ -14,6 +14,7 @@ import {
   parseTagString,
   validateTranslations,
 } from "./src/lib/content-helpers";
+import { remarkNotebookOutput } from "./src/lib/remark-notebook-output";
 
 interface MdxJsxAttribute {
   type?: string;
@@ -280,7 +281,13 @@ export default defineConfig({
   mdx: {
     gfm: true,
     copyLinkedFiles: true,
-    remarkPlugins: [remarkGfm, remarkMath, remarkTabbedImages, remarkImageDimensions],
+    remarkPlugins: [
+      remarkGfm,
+      remarkMath,
+      remarkTabbedImages,
+      remarkImageDimensions,
+      remarkNotebookOutput,
+    ],
     rehypePlugins: [
       rehypeSlug,
       [rehypeAutolinkHeadings, { behavior: "wrap" }],
