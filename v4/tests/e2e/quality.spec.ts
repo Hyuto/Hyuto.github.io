@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { findEscapingElements } from "./helpers/containment";
 
 const ALL_ROUTES = [
   "/",
@@ -18,6 +19,12 @@ const VIEWPORTS = [
   { name: "mobile-375", width: 375, height: 812 },
   { name: "desktop-1280", width: 1280, height: 720 },
 ] as const;
+
+/**
+ * Layout is checked at every supported width; axe runs only on `VIEWPORTS` because it is slow.
+ * Widest first: a chart that cannot shrink only shows when the screen gets narrower.
+ */
+const LAYOUT_WIDTHS = [1280, 768, 375, 320] as const;
 
 const COLOR_SCHEMES = ["light", "dark"] as const;
 
@@ -73,5 +80,30 @@ test.describe("Phase 7 full-route quality matrix", () => {
         expect(pageErrors).toEqual([]);
       });
     }
+
+    test(`${route} keeps every element inside its parent from 1280px to 320px`, async ({
+      page,
+    }) => {
+      await page.goto(route);
+      if (route.startsWith("/showcase/")) {
+        // The app mounts in the browser only; before that there is nothing to measure.
+        await expect(page.locator("main canvas").first()).toBeAttached({ timeout: 30_000 });
+      }
+
+      for (const width of LAYOUT_WIDTHS) {
+        await page.setViewportSize({ width, height: 812 });
+        // Charts resize shortly after the viewport does: let that start, then poll until it settles.
+        await page.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+        );
+        await expect
+          .poll(() => findEscapingElements(page), { message: `Escaping elements at ${width}px` })
+          .toEqual([]);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+          `Horizontal page overflow at ${width}px`,
+        ).toBeLessThanOrEqual(0);
+      }
+    });
   }
 });
