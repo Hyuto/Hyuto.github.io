@@ -8,12 +8,19 @@ import { Button } from "@/components/ui/button";
 import { createSentimentSession, type SentimentSessionHandle } from "./lib/ort-session";
 import { SENTIMENT_LABELS, ZERO_SENTIMENT_PROBABILITIES } from "./lib/preprocess";
 
+function describeLoadError(err: unknown): string {
+  const message = err instanceof Error ? err.message : "";
+  if (message === "" || message.includes("no available backend")) {
+    return "the ONNX runtime did not start. Check your connection, then retry.";
+  }
+  return message;
+}
+
 export function SentimentDetectorApp() {
   const sessionRef = useRef<SentimentSessionHandle | null>(null);
   const [words, setWords] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [reloadCount, setReloadCount] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [prediction, setPrediction] = useState<string | null>(null);
   const [probabilities, setProbabilities] = useState<number[]>([...ZERO_SENTIMENT_PROBABILITIES]);
@@ -36,9 +43,7 @@ export function SentimentDetectorApp() {
         setStatus("ready");
       } catch (err) {
         if (!cancelled) {
-          setErrorMessage(
-            err instanceof Error ? err.message : "Failed to initialize ONNX Runtime session.",
-          );
+          setErrorMessage(describeLoadError(err));
           setStatus("error");
         }
       }
@@ -56,7 +61,7 @@ export function SentimentDetectorApp() {
         void toRelease.release();
       }
     };
-  }, [reloadCount]);
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,11 +100,12 @@ export function SentimentDetectorApp() {
           className="border-destructive/40 bg-muted flex flex-col items-center gap-3 rounded-md border p-4 text-center font-sans text-sm"
         >
           <p className="text-destructive">Could not load model: {errorMessage}</p>
+          {/* ONNX Runtime remembers a failed start, so only a fresh page can try again. */}
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => setReloadCount((n) => n + 1)}
+            onClick={() => window.location.reload()}
           >
             <RefreshCw className="size-4" aria-hidden="true" />
             Retry

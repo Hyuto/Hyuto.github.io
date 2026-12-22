@@ -244,7 +244,7 @@ export function DigitRecognizerApp() {
             onPointerCancel={handlePointerEnd}
             className="border-border aspect-square w-full max-w-[320px] cursor-crosshair touch-none rounded-lg border bg-[#000000] shadow-xs sm:w-[280px]"
           />
-          <p className="text-muted-foreground font-sans text-xs">
+          <p className="text-muted-foreground text-center font-sans text-xs">
             Draw a single digit (0&ndash;9) in the box above.
           </p>
         </div>
