@@ -1,6 +1,6 @@
 # v4 UI Polish Plan
 
-> **Status:** in progress. Phases 1–5 done 2026-12-22; phase 6 not started. Work happens on `v4-dev`.
+> **Status:** done 2026-12-22 (phases 1–6). Work happens on `v4-dev`.
 > **Scope:** spacing, containment (children leaving their parent), notebook output, mobile, dark mode.
 
 ## How the audit was done
@@ -150,9 +150,9 @@ Found and fixed:
 - Dark mode: the sheet backdrop was light, and class filter chips had no visible edge.
 - Phones: the loading status sat low in tall cards, and the canvas hint was not centred at 320px.
 
-Not covered: math, because no post uses it, and a physical camera (a simulated one was used).
+Not covered: a physical camera (a simulated one was used).
 
-### Phase 6: Regression tests and docs
+### Phase 6: Regression tests and docs — done
 
 - Extend `quality.spec.ts` with a parent/child containment check and add 320 and 768px.
 - Add tests for the output plugin, table scrolling, and long-output expansion.
@@ -160,6 +160,10 @@ Not covered: math, because no post uses it, and a physical camera (a simulated o
 - Update `styling-and-theming.md` (spacing scale, "no `space-y` with `m-0`") and
   `writing-blog-posts.md` (`output` fences).
 - Run the full Definition of Done.
+
+Firefox 130 and WebKit 18 showed no layout or console problems. The Windows build of WebKit ignores
+variable font weights and has no WASM SIMD, so bold text and the Sentiment Detector still need a look
+on a real iPhone or Mac.
 
 ## Out of scope
 
