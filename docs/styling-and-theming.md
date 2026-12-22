@@ -26,6 +26,7 @@ hard-code hex/rgb colours.
 | `--destructive` / `-fg`| `#b91c1c` / `#ffffff` | `#f87171` / `#0d1117` | Inline error messages       |
 | `--code-background`    | `#f6f8fa`           | `#161b22`     | Code block surface                   |
 | `--figure`             | `#ffffff`           | `#ffffff`     | Post images (transparent plots with black labels) |
+| `--overlay`            | `#000000`           | `#000000`     | Backdrop behind sheets (used at 50%) |
 
 Every foreground/background pair meets WCAG AA contrast (≥ 4.5:1 for normal text).
 
