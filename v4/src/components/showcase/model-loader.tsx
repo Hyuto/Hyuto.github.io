@@ -28,7 +28,7 @@ export function ModelLoader({
       className="bg-background/85 absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 rounded-lg p-6 text-center backdrop-blur-[2px]"
     >
       <Loader2 className="text-primary size-7 animate-spin" aria-hidden="true" />
-      <p className="text-heading m-0 font-sans text-sm font-medium">{label}</p>
+      <p className="text-heading font-sans text-sm font-medium">{label}</p>
       {clamped !== null ? (
         <div className="bg-muted h-2 w-48 max-w-full overflow-hidden rounded-full">
           <div

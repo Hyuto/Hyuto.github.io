@@ -19,7 +19,7 @@ export function ShowcaseShell({
   children,
 }: ShowcaseShellProps) {
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Badge>Showcase</Badge>
         <Link
@@ -31,11 +31,11 @@ export function ShowcaseShell({
         </Link>
       </div>
 
-      <header className="space-y-2.5">
-        <h1 className="text-heading-strong m-0 font-sans text-[1.728rem] leading-[1.15] font-black tracking-tight sm:text-[2.488rem]">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-heading-strong font-sans text-[1.728rem] leading-[1.15] font-black tracking-tight sm:text-[2.488rem]">
           {title}
         </h1>
-        <p className="text-foreground m-0 text-sm leading-relaxed sm:text-base">
+        <p className="text-foreground text-sm leading-relaxed sm:text-base">
           {intro}{" "}
           <a
             href={sourceHref}

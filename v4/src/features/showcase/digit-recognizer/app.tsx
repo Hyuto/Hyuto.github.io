@@ -206,7 +206,7 @@ export function DigitRecognizerApp() {
   const isBusy = loadState.status !== "ready";
 
   return (
-    <div className="border-border bg-background relative space-y-6 rounded-lg border p-4 sm:p-6">
+    <div className="border-border bg-background relative flex flex-col gap-6 rounded-lg border p-4 sm:p-6">
       <ModelLoader
         visible={loadState.status === "loading"}
         progress={loadState.progress}
@@ -218,7 +218,7 @@ export function DigitRecognizerApp() {
           role="alert"
           className="border-destructive/40 bg-muted flex flex-col items-center gap-3 rounded-md border p-4 text-center font-sans text-sm"
         >
-          <p className="text-destructive m-0">Could not load model: {loadState.error}</p>
+          <p className="text-destructive">Could not load model: {loadState.error}</p>
           <Button
             type="button"
             variant="outline"
@@ -231,7 +231,7 @@ export function DigitRecognizerApp() {
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[auto_1fr]">
+      <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[auto_minmax(0,1fr)]">
         <div className="flex flex-col items-center gap-2">
           <canvas
             ref={canvasRef}
@@ -244,7 +244,7 @@ export function DigitRecognizerApp() {
             onPointerCancel={handlePointerEnd}
             className="border-border aspect-square w-full max-w-[320px] cursor-crosshair touch-none rounded-lg border bg-[#000000] shadow-xs sm:w-[280px]"
           />
-          <p className="text-muted-foreground m-0 font-sans text-xs">
+          <p className="text-muted-foreground font-sans text-xs">
             Draw a single digit (0&ndash;9) in the box above.
           </p>
         </div>
@@ -258,17 +258,10 @@ export function DigitRecognizerApp() {
       </div>
 
       {inferenceError ? (
-        <p role="alert" className="text-destructive m-0 text-center font-sans text-sm">
+        <p role="alert" className="text-destructive text-center font-sans text-sm">
           {inferenceError}
         </p>
       ) : null}
-
-      <div
-        aria-live="polite"
-        className="text-heading min-h-8 text-center font-sans text-xl font-bold"
-      >
-        {prediction !== "" ? `Prediction : ${prediction}` : null}
-      </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Button type="button" onClick={handlePredict} disabled={isBusy}>
@@ -279,6 +272,13 @@ export function DigitRecognizerApp() {
           <Eraser className="size-4" aria-hidden="true" />
           Clear
         </Button>
+      </div>
+
+      <div
+        aria-live="polite"
+        className="text-heading text-center font-sans text-xl font-bold empty:sr-only"
+      >
+        {prediction !== "" ? `Prediction : ${prediction}` : null}
       </div>
     </div>
   );

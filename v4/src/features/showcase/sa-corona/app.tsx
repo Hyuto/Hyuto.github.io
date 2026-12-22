@@ -86,7 +86,7 @@ export function SentimentDetectorApp() {
   const isDisabled = status !== "ready" || submitting;
 
   return (
-    <div className="border-border bg-background relative space-y-6 rounded-lg border p-4 sm:p-6">
+    <div className="border-border bg-background relative flex flex-col gap-6 rounded-lg border p-4 sm:p-6">
       <ModelLoader visible={status === "loading"} message="Loading ONNX model" />
 
       {status === "error" ? (
@@ -94,7 +94,7 @@ export function SentimentDetectorApp() {
           role="alert"
           className="border-destructive/40 bg-muted flex flex-col items-center gap-3 rounded-md border p-4 text-center font-sans text-sm"
         >
-          <p className="text-destructive m-0">Could not load model: {errorMessage}</p>
+          <p className="text-destructive">Could not load model: {errorMessage}</p>
           <Button
             type="button"
             variant="outline"
@@ -124,7 +124,7 @@ export function SentimentDetectorApp() {
             onChange={(event) => setWords(event.target.value)}
             disabled={isDisabled}
             placeholder="Ketik kalimat berbahasa Indonesia..."
-            className="border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:outline-ring min-h-[160px] w-full resize-y rounded-md border p-3 font-sans text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+            className="border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:outline-ring min-h-[160px] w-full resize-y rounded-md border p-3 font-sans text-base focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 sm:text-sm"
           />
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -148,14 +148,14 @@ export function SentimentDetectorApp() {
       </div>
 
       {status === "ready" && errorMessage ? (
-        <p role="alert" className="text-destructive m-0 text-center font-sans text-sm">
+        <p role="alert" className="text-destructive text-center font-sans text-sm">
           {errorMessage}
         </p>
       ) : null}
 
       <div
         aria-live="polite"
-        className="text-heading min-h-8 text-center font-sans text-xl font-bold"
+        className="text-heading text-center font-sans text-xl font-bold empty:sr-only"
       >
         {prediction ? `Prediction : ${prediction}` : null}
       </div>

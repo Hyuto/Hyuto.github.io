@@ -101,7 +101,9 @@ export function ProbabilityChart({
   );
 
   return (
-    <div className={`border-border bg-background w-full rounded-md border p-3 ${heightClassName}`}>
+    <div
+      className={`border-border bg-background relative w-full min-w-0 rounded-md border p-3 ${heightClassName}`}
+    >
       <Bar data={data} options={options} aria-label={`${datasetLabel} bar chart`} />
     </div>
   );

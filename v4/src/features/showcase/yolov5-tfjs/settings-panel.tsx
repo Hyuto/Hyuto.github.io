@@ -73,8 +73,8 @@ export function YoloSettingsPanel({
   }
 
   return (
-    <div className="space-y-5 font-sans text-sm">
-      <div className="space-y-2.5">
+    <div className="flex flex-col gap-5 font-sans text-sm">
+      <div className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <label htmlFor="yolo-threshold" className="text-heading font-semibold">
             Confidence Threshold
@@ -90,7 +90,7 @@ export function YoloSettingsPanel({
             disabled={disabled}
             aria-invalid={thresholdError !== null}
             aria-describedby={thresholdError ? "yolo-threshold-error" : undefined}
-            className="border-border bg-background text-foreground focus-visible:outline-ring w-20 rounded-md border px-2 py-1 text-right font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+            className="border-border bg-background text-foreground focus-visible:outline-ring min-h-11 w-24 rounded-md border px-2 py-1 text-right font-mono text-base focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 sm:text-sm"
           />
         </div>
         <Slider
@@ -103,13 +103,13 @@ export function YoloSettingsPanel({
           disabled={disabled}
         />
         {thresholdError ? (
-          <p id="yolo-threshold-error" role="alert" className="text-destructive m-0 text-xs">
+          <p id="yolo-threshold-error" role="alert" className="text-destructive text-xs">
             {thresholdError}
           </p>
         ) : null}
       </div>
 
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         <label htmlFor="yolo-model-select" className="text-heading block font-semibold">
           Model
         </label>
@@ -118,7 +118,7 @@ export function YoloSettingsPanel({
           value={modelId}
           onChange={(event) => onModelChange(event.target.value as YoloModelId)}
           disabled={disabled}
-          className="border-border bg-background text-foreground focus-visible:outline-ring min-h-11 w-full rounded-md border px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+          className="border-border bg-background text-foreground focus-visible:outline-ring min-h-11 w-full rounded-md border px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 sm:text-sm"
         >
           {YOLO_MODELS.map((model) => (
             <option key={model.id} value={model.id}>
@@ -128,7 +128,7 @@ export function YoloSettingsPanel({
         </select>
       </div>
 
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-heading font-semibold">
             Specific Detection ({selectedClasses.length}/{MAX_CLASS_FILTERS})
@@ -137,7 +137,7 @@ export function YoloSettingsPanel({
             <button
               type="button"
               onClick={() => onSelectedClassesChange([])}
-              className="text-primary cursor-pointer text-xs hover:underline"
+              className="tap-target text-primary cursor-pointer text-xs hover:underline"
             >
               Clear
             </button>
@@ -162,7 +162,7 @@ export function YoloSettingsPanel({
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-72 p-2">
-            <div className="border-border flex items-center gap-2 border-b px-2 pb-2">
+            <div className="border-border flex items-center gap-2 border-b px-2 pb-1">
               <Search className="text-muted-foreground size-4" aria-hidden="true" />
               <input
                 type="search"
@@ -170,14 +170,14 @@ export function YoloSettingsPanel({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Filter classes..."
                 aria-label="Filter COCO classes"
-                className="text-foreground placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
+                className="text-foreground placeholder:text-muted-foreground min-h-11 w-full bg-transparent text-base outline-none sm:text-sm"
               />
             </div>
             <ul
               role="listbox"
               aria-multiselectable="true"
               aria-label="COCO object classes"
-              className="m-0 mt-2 max-h-56 list-none space-y-0.5 overflow-y-auto p-0"
+              className="-mx-1 mt-1 flex max-h-56 list-none flex-col gap-0.5 overflow-y-auto p-1"
             >
               {filteredLabels.length === 0 ? (
                 <li className="text-muted-foreground px-2 py-3 text-center text-xs">
@@ -188,7 +188,7 @@ export function YoloSettingsPanel({
                   const isSelected = selectedClasses.includes(label);
                   const limitReached = !isSelected && selectedClasses.length >= MAX_CLASS_FILTERS;
                   return (
-                    <li key={label} className="m-0">
+                    <li key={label}>
                       <button
                         type="button"
                         role="option"
@@ -196,7 +196,7 @@ export function YoloSettingsPanel({
                         disabled={limitReached}
                         onClick={() => toggleClass(label)}
                         className={cn(
-                          "hover:bg-accent flex min-h-9 w-full cursor-pointer items-center justify-between rounded-sm px-2 py-1.5 text-left text-sm capitalize transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                          "hover:bg-accent flex min-h-11 w-full cursor-pointer items-center justify-between rounded-sm px-2 py-1.5 text-left text-sm capitalize transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                           isSelected && "bg-accent text-heading font-medium",
                         )}
                       >
@@ -214,7 +214,7 @@ export function YoloSettingsPanel({
         </Popover>
 
         {selectedClasses.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="flex flex-wrap gap-2 pt-1">
             {selectedClasses.map((label) => (
               <Badge key={label} variant="secondary" className="gap-1 pr-1 capitalize">
                 <span>{label}</span>
@@ -222,7 +222,7 @@ export function YoloSettingsPanel({
                   type="button"
                   onClick={() => toggleClass(label)}
                   aria-label={`Remove ${label} filter`}
-                  className="hover:bg-accent inline-flex size-5 cursor-pointer items-center justify-center rounded-xs"
+                  className="tap-target hover:bg-accent inline-flex size-5 cursor-pointer items-center justify-center rounded-xs"
                 >
                   <X className="size-3" aria-hidden="true" />
                 </button>

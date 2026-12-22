@@ -319,7 +319,7 @@ export function YoloV5App() {
   const isBusy = loadState.status !== "ready";
 
   return (
-    <div className="border-border bg-background relative space-y-5 rounded-lg border p-4 sm:p-6">
+    <div className="border-border bg-background relative flex flex-col gap-5 rounded-lg border p-4 sm:p-6">
       <ModelLoader
         visible={loadState.status === "loading"}
         progress={loadState.progress}
@@ -331,7 +331,7 @@ export function YoloV5App() {
           role="alert"
           className="border-destructive/40 bg-muted flex flex-col items-center gap-3 rounded-md border p-4 text-center font-sans text-sm"
         >
-          <p className="text-destructive m-0">Could not load model: {loadState.error}</p>
+          <p className="text-destructive">Could not load model: {loadState.error}</p>
           <Button
             type="button"
             variant="outline"
@@ -346,7 +346,7 @@ export function YoloV5App() {
 
       <div className="border-border bg-muted relative mx-auto flex min-h-[220px] w-full items-center justify-center overflow-hidden rounded-md border">
         {activeSource === "none" ? (
-          <p className="text-muted-foreground m-0 px-4 py-12 text-center font-sans text-sm">
+          <p className="text-muted-foreground px-4 py-12 text-center font-sans text-sm">
             Open a local image or start your webcam to detect objects.
           </p>
         ) : null}
@@ -390,14 +390,14 @@ export function YoloV5App() {
       </div>
 
       {detectionCount !== null ? (
-        <p aria-live="polite" className="text-muted-foreground m-0 text-center font-sans text-sm">
+        <p aria-live="polite" className="text-muted-foreground text-center font-sans text-sm">
           Detected <strong className="text-heading">{detectionCount}</strong>{" "}
           {detectionCount === 1 ? "object" : "objects"} (threshold {threshold.toFixed(2)})
         </p>
       ) : null}
 
       {runtimeError ? (
-        <p role="alert" className="text-destructive m-0 text-center font-sans text-sm">
+        <p role="alert" className="text-destructive text-center font-sans text-sm">
           {runtimeError}
         </p>
       ) : null}
@@ -473,7 +473,7 @@ export function YoloV5App() {
               <SheetHeader>
                 <SheetTitle>Detection Settings</SheetTitle>
               </SheetHeader>
-              <div className="overflow-y-auto pr-1">
+              <div className="-mx-5 -mt-1 -mb-3 overflow-y-auto px-5 pt-1 pb-3">
                 <YoloSettingsPanel
                   threshold={threshold}
                   onThresholdChange={setThreshold}
