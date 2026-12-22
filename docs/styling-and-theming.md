@@ -25,6 +25,7 @@ hard-code hex/rgb colours.
 | `--badge` / `-fg`      | `#000000` / `#ffffff` | `#f0f4f8` / `#0d1117` | Showcase and locale badges  |
 | `--destructive` / `-fg`| `#b91c1c` / `#ffffff` | `#f87171` / `#0d1117` | Inline error messages       |
 | `--code-background`    | `#f6f8fa`           | `#161b22`     | Code block surface                   |
+| `--figure`             | `#ffffff`           | `#ffffff`     | Post images (transparent plots with black labels) |
 
 Every foreground/background pair meets WCAG AA contrast (≥ 4.5:1 for normal text).
 
