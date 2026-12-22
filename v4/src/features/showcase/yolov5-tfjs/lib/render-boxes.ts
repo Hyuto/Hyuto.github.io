@@ -16,9 +16,11 @@ export function renderDetectionBoxes(
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  const scaleFactor = Math.max(1, canvas.width / 640);
-  const fontSize = Math.round(16 * scaleFactor);
-  const lineWidth = Math.max(2, Math.round(2 * scaleFactor));
+  // The canvas has the pixel size of its source but is shown at the size of the page column. Sizing
+  // by the shown width keeps labels at 13 CSS pixels for every source and screen.
+  const scaleFactor = canvas.width / (canvas.clientWidth || canvas.width);
+  const fontSize = Math.max(1, Math.round(13 * scaleFactor));
+  const lineWidth = Math.max(1, Math.round(2 * scaleFactor));
   const padY = Math.round(4 * scaleFactor);
   const padX = Math.round(6 * scaleFactor);
 
@@ -30,14 +32,15 @@ export function renderDetectionBoxes(
     ctx.strokeStyle = "#00FF00";
     ctx.strokeRect(det.x, det.y, det.width, det.height);
 
-    const textWidth = ctx.measureText(det.text).width;
+    const labelWidth = ctx.measureText(det.text).width + padX * 2;
+    const labelX = Math.max(0, Math.min(det.x - lineWidth / 2, canvas.width - labelWidth));
     const boxHeight = fontSize + padY;
     const labelY = det.y - boxHeight >= 0 ? det.y - boxHeight : det.y;
 
     ctx.fillStyle = "#00FF00";
-    ctx.fillRect(det.x - lineWidth / 2, labelY, textWidth + padX * 2, boxHeight);
+    ctx.fillRect(labelX, labelY, labelWidth, boxHeight);
 
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(det.text, det.x - lineWidth / 2 + padX, labelY + padY / 2);
+    ctx.fillStyle = "#000000";
+    ctx.fillText(det.text, labelX + padX, labelY + padY / 2);
   }
 }

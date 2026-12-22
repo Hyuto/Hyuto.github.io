@@ -216,7 +216,11 @@ export function YoloSettingsPanel({
         {selectedClasses.length > 0 ? (
           <div className="flex flex-wrap gap-2 pt-1">
             {selectedClasses.map((label) => (
-              <Badge key={label} variant="secondary" className="gap-1 pr-1 capitalize">
+              <Badge
+                key={label}
+                variant="secondary"
+                className="border-border gap-1 pr-1 capitalize"
+              >
                 <span>{label}</span>
                 <button
                   type="button"
