@@ -1,6 +1,6 @@
 # v4 UI Polish Plan
 
-> **Status:** in progress. Phases 1–4 done 2026-12-22; phases 5–6 not started. Work happens on `v4-dev`.
+> **Status:** in progress. Phases 1–5 done 2026-12-22; phase 6 not started. Work happens on `v4-dev`.
 > **Scope:** spacing, containment (children leaving their parent), notebook output, mobile, dark mode.
 
 ## How the audit was done
@@ -128,18 +128,29 @@ an intentional scroll area.
 - Focus the sheet title, not the input, when YOLO settings opens.
 - Align the next-post arrow with its title, and the theme icon with the column edge.
 
-### Phase 5: Item-by-item pass
+### Phase 5: Item-by-item pass — done
 
 Check every item at 320, 375, 768, and 1280px in light and dark mode:
 
-- [ ] Header, theme menu, bio, footer, skip link
-- [ ] Home: filters, active tags, empty state, cards
-- [ ] About and 404
-- [ ] Post: header, language switcher, TOC (sheet and sidebar), tags, post nav, comments
-- [ ] MDX: headings, lists, quotes, inline code, code, output, tables, images, tabs, charts, math
-- [ ] Digit Recognizer: loading, empty, drawn, predicted, error
-- [ ] Sentiment Detector: loading, empty, predicted, error
-- [ ] YOLOv5: empty, image, webcam, settings, class filter, error
+- [x] Header, theme menu, bio, footer, skip link
+- [x] Home: filters, active tags, empty state, cards
+- [x] About and 404
+- [x] Post: header, language switcher, TOC (sheet and sidebar), tags, post nav, comments
+- [x] MDX: headings, lists, quotes, inline code, code, output, tables, images, tabs, charts, math
+- [x] Digit Recognizer: loading, empty, drawn, predicted, error
+- [x] Sentiment Detector: loading, empty, predicted, error
+- [x] YOLOv5: empty, image, webcam, settings, class filter, error
+
+Found and fixed:
+
+- Charts kept the colours of the previous theme after a live theme switch.
+- Sentiment Detector: Retry never worked after the ONNX runtime failed to download.
+- YOLOv5: unreadable box labels, tall images pushing the controls off screen, and the close button
+  covering very wide images.
+- Dark mode: the sheet backdrop was light, and class filter chips had no visible edge.
+- Phones: the loading status sat low in tall cards, and the canvas hint was not centred at 320px.
+
+Not covered: math, because no post uses it, and a physical camera (a simulated one was used).
 
 ### Phase 6: Regression tests and docs
 
