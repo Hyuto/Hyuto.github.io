@@ -56,8 +56,10 @@ print(f'Using Tensorflow Version : {tf.__version__}')
 print(f'Using Keras Version      : {keras.__version__}')
 ```
 
-    Using Tensorflow Version : 2.2.0
-    Using Keras Version      : 2.3.0-tf
+```output
+Using Tensorflow Version : 2.2.0
+Using Keras Version      : 2.3.0-tf
+```
 
 ## Load the Data
 
@@ -69,7 +71,9 @@ test = pd.read_csv('../input/digit-recognizer/test.csv')
 train.head()
 ```
 
-    5 rows × 785 columns
+```output
+5 rows × 785 columns
+```
 
 ## Preprocess
 
@@ -307,23 +311,25 @@ print()
 print(f'[INFO] Mean CV scores : {round(sum(scores)/len(scores), 4)}')
 ```
 
-    [INFO] Fold 1 val_accuracy : 0.9961 - Time : 168.7797 s
-    [INFO] Fold 2 val_accuracy : 0.9957 - Time : 173.7161 s
-    [INFO] Fold 3 val_accuracy : 0.9986 - Time : 178.845 s
-    [INFO] Fold 4 val_accuracy : 0.9957 - Time : 174.5829 s
-    [INFO] Fold 5 val_accuracy : 0.9946 - Time : 173.8493 s
-    [INFO] Fold 6 val_accuracy : 0.9979 - Time : 175.585 s
-    [INFO] Fold 7 val_accuracy : 0.9964 - Time : 176.5861 s
-    [INFO] Fold 8 val_accuracy : 0.9968 - Time : 177.6894 s
-    [INFO] Fold 9 val_accuracy : 0.995 - Time : 179.8059 s
-    [INFO] Fold 10 val_accuracy : 0.9943 - Time : 176.4369 s
-    [INFO] Fold 11 val_accuracy : 0.9939 - Time : 182.6052 s
-    [INFO] Fold 12 val_accuracy : 0.9961 - Time : 177.0005 s
-    [INFO] Fold 13 val_accuracy : 0.995 - Time : 180.026 s
-    [INFO] Fold 14 val_accuracy : 0.9954 - Time : 179.1445 s
-    [INFO] Fold 15 val_accuracy : 0.9975 - Time : 175.2097 s
+```output
+[INFO] Fold 1 val_accuracy : 0.9961 - Time : 168.7797 s
+[INFO] Fold 2 val_accuracy : 0.9957 - Time : 173.7161 s
+[INFO] Fold 3 val_accuracy : 0.9986 - Time : 178.845 s
+[INFO] Fold 4 val_accuracy : 0.9957 - Time : 174.5829 s
+[INFO] Fold 5 val_accuracy : 0.9946 - Time : 173.8493 s
+[INFO] Fold 6 val_accuracy : 0.9979 - Time : 175.585 s
+[INFO] Fold 7 val_accuracy : 0.9964 - Time : 176.5861 s
+[INFO] Fold 8 val_accuracy : 0.9968 - Time : 177.6894 s
+[INFO] Fold 9 val_accuracy : 0.995 - Time : 179.8059 s
+[INFO] Fold 10 val_accuracy : 0.9943 - Time : 176.4369 s
+[INFO] Fold 11 val_accuracy : 0.9939 - Time : 182.6052 s
+[INFO] Fold 12 val_accuracy : 0.9961 - Time : 177.0005 s
+[INFO] Fold 13 val_accuracy : 0.995 - Time : 180.026 s
+[INFO] Fold 14 val_accuracy : 0.9954 - Time : 179.1445 s
+[INFO] Fold 15 val_accuracy : 0.9975 - Time : 175.2097 s
 
-    [INFO] Mean CV scores : 0.9959
+[INFO] Mean CV scores : 0.9959
+```
 
 And so we've got really great CV score there. Let's check the Training History.
 
