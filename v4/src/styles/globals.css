@@ -24,6 +24,8 @@
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --code-background: #f6f8fa;
+  --figure: #ffffff;
+  --overlay: #000000;
   --radius: 0.5rem;
 }
 
@@ -48,6 +50,9 @@
   --destructive: #f87171;
   --destructive-foreground: #0d1117;
   --code-background: #161b22;
+  /* Stays light: notebook plots are transparent PNGs with black labels. */
+  --figure: #ffffff;
+  --overlay: #000000;
 }
 
 @theme inline {
@@ -70,6 +75,8 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-code-background: var(--code-background);
+  --color-figure: var(--figure);
+  --color-overlay: var(--overlay);
 
   --font-sans:
     var(--font-montserrat), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
@@ -82,6 +89,21 @@
   --radius-sm: calc(var(--radius) - 0.25rem);
   --radius-md: calc(var(--radius) - 0.125rem);
   --radius-lg: var(--radius);
+}
+
+/* Grows the touch area of a small control to at least 44x44px without changing how it looks. */
+@utility tap-target {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    content: "";
+    translate: -50% -50%;
+  }
 }
 
 @layer base {
@@ -168,24 +190,127 @@
 }
 
 .prose :where(h1):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
-  font-size: 2.488rem;
+  margin-block: 3rem 0.75rem;
+  font-size: 2.074rem;
   font-weight: 900;
   color: var(--heading-strong);
 }
 
 .prose :where(h2):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
-  font-size: 2.074rem;
-  font-weight: 700;
-}
-
-.prose :where(h3):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  margin-block: 2.5rem 0.75rem;
   font-size: 1.728rem;
   font-weight: 700;
 }
 
-.prose :where(h4):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+.prose :where(h3):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  margin-block: 2rem 0.5rem;
   font-size: 1.44rem;
   font-weight: 700;
+}
+
+.prose :where(h4):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  margin-block: 1.5rem 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+@media (width >= 40rem) {
+  .prose :where(h1):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-size: 2.488rem;
+  }
+
+  .prose :where(h2):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-size: 2.074rem;
+  }
+
+  .prose :where(h3):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-size: 1.728rem;
+  }
+
+  .prose :where(h4):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-size: 1.44rem;
+  }
+}
+
+/*
+ * Block rhythm: code, tables, images, charts, tabs, and quotes sit 1.5rem apart. The outermost block
+ * owns the margin, because `content-visibility: auto` below stops inner margins from collapsing.
+ */
+.prose > :is(figure, blockquote),
+.prose > img.block,
+.prose > p:has(> img.block) {
+  margin-block: 1.5rem;
+}
+
+.prose > figure > [data-code-block],
+.prose :where(img, table):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  margin-block: 0;
+}
+
+/* A cell sits close to its own output, and the output spaces its results with `gap`. */
+.prose > figure:has(+ [data-notebook-output]) {
+  margin-bottom: 0.5rem;
+}
+
+.prose > figure + [data-notebook-output] {
+  margin-top: 0.5rem;
+}
+
+.prose > [data-notebook-output] > * {
+  margin-block: 0;
+}
+
+.prose :where(p) > img.block + img.block {
+  margin-top: 1rem;
+}
+
+.prose > :is(h1, h2, h3, h4) + *,
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+/*
+ * Tables keep whole words and scroll inside their wrapper. On phones, columns take their natural
+ * width (long text wraps at the cap) instead of being squeezed into the viewport.
+ */
+.prose :where(table):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  width: max-content;
+  min-width: 100%;
+  font-size: 0.8125rem;
+  overflow-wrap: normal;
+}
+
+.prose :where(th, td):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  max-width: min(20rem, 60vw);
+  padding: 0.5rem 0.75rem;
+}
+
+.prose :where(thead):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  background-color: var(--muted);
+}
+
+@media (width >= 40rem) {
+  .prose :where(table):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    width: 100%;
+    font-size: 0.875rem;
+  }
+}
+
+.prose :where(code):not(:where(pre code, [class~="not-prose"] *)) {
+  border-radius: var(--radius-xs);
+  background-color: var(--muted);
+  padding: 0.125rem 0.25rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.prose :where(code):not(:where(pre code, [class~="not-prose"] *))::before,
+.prose :where(code):not(:where(pre code, [class~="not-prose"] *))::after {
+  content: none;
 }
 
 .prose :where(a):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
@@ -199,6 +324,7 @@
     :where([class~="not-prose"], [class~="not-prose"] *)
   ) {
   color: inherit;
+  font-weight: inherit;
   text-decoration: none;
 }
 
@@ -231,4 +357,6 @@ code[data-theme*=" "] span {
 .prose > :nth-child(n + 18) {
   content-visibility: auto;
   contain-intrinsic-size: auto 180px;
+  /* Paint containment would otherwise cut off focus outlines at the block edge. */
+  overflow-clip-margin: 0.5rem;
 }

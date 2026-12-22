@@ -43,7 +43,7 @@ export function CopyCodeButton() {
         void handleCopy();
       }}
       aria-label={copied ? "Code copied" : "Copy code"}
-      className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-ring inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 font-sans text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="tap-target text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-ring inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 font-sans text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {copied ? (
         <>

@@ -43,6 +43,11 @@ Rules enforced by Velite at build time:
 - **Code blocks:** fenced blocks with a language (e.g. ```` ```python ````) are highlighted at build
   time with Shiki (`github-light` + `github-dark`) via `rehype-pretty-code`, showing a `$ <language>`
   header and a Copy button.
+- **Notebook output:** put cell output in a fenced ```` ```output ```` block. It renders as an "Output"
+  block, separate from prose and input code; long output is collapsed behind a "Show all" button.
+  Tables, `output_<n>_<n>.png` plots, tabbed images, and charts that directly follow a Python block
+  join that block automatically (see
+  [`remark-notebook-output.ts`](../../v4/src/lib/remark-notebook-output.ts)).
 - **Images:** place images next to `index.mdx` and reference them relatively (`![alt](./chart.png)`).
   Velite copies them to `v4/public/static/` with hashed filenames and rewrites URLs.
 - **Tabbed images:** wrap `<img>` tags in `<div className="tabbed">`. A remark plugin transforms the
@@ -67,9 +72,9 @@ Rules enforced by Velite at build time:
 
 When converting Jupyter/Kaggle notebooks to `.mdx`:
 
-- **No 4-space indented code blocks:** MDX v3 disables indented code blocks. Wrap plain-text cell
-  outputs (especially ones containing `<class '...'>` or `<object at 0x...>`) in fenced
-  ```` ```text ```` blocks.
+- **No 4-space indented code blocks:** MDX v3 disables indented code blocks, so indented cell output
+  turns into a normal paragraph. Remove the indentation and use a fenced ```` ```output ```` block.
+- **ANSI colour codes:** remove terminal escape sequences (such as `\x1b[33m`) from cell output.
 - **Curly braces & angle brackets in prose:** Escape literal `{`, `}`, or `<` outside code spans so
   MDX does not parse them as JSX expressions or tags.
 - **Keep diffs focused:** Never run Prettier over existing posts (`content/**/*.mdx` is ignored in

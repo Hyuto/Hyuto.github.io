@@ -5,16 +5,32 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 const SCROLL_THRESHOLD_PX = 300;
+/** Ignore tiny movements so the button does not flicker. */
+const DIRECTION_THRESHOLD_PX = 8;
+/** Keeps the button off the footer links. */
+const FOOTER_CLEARANCE_PX = 180;
 
 export function ScrollToTop() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    let lastY = window.scrollY;
+
+    // Shown only while scrolling up, so it never covers the text being read on the way down.
     function handleScroll() {
-      setVisible(window.scrollY > SCROLL_THRESHOLD_PX);
+      const y = window.scrollY;
+      const distanceToEnd = document.documentElement.scrollHeight - window.innerHeight - y;
+
+      if (y <= SCROLL_THRESHOLD_PX || distanceToEnd < FOOTER_CLEARANCE_PX) {
+        setVisible(false);
+      } else if (Math.abs(y - lastY) < DIRECTION_THRESHOLD_PX) {
+        return;
+      } else {
+        setVisible(y < lastY);
+      }
+      lastY = y;
     }
 
-    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);

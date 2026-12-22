@@ -25,6 +25,8 @@ hard-code hex/rgb colours.
 | `--badge` / `-fg`      | `#000000` / `#ffffff` | `#f0f4f8` / `#0d1117` | Showcase and locale badges  |
 | `--destructive` / `-fg`| `#b91c1c` / `#ffffff` | `#f87171` / `#0d1117` | Inline error messages       |
 | `--code-background`    | `#f6f8fa`           | `#161b22`     | Code block surface                   |
+| `--figure`             | `#ffffff`           | `#ffffff`     | Post images (transparent plots with black labels) |
+| `--overlay`            | `#000000`           | `#000000`     | Backdrop behind sheets (used at 50%) |
 
 Every foreground/background pair meets WCAG AA contrast (≥ 4.5:1 for normal text).
 
@@ -43,6 +45,9 @@ Every foreground/background pair meets WCAG AA contrast (≥ 4.5:1 for normal te
 - Dual-theme Shiki code blocks (`code[data-theme*=" "]`, using `github-light-high-contrast` and
   `github-dark-high-contrast` for WCAG AA contrast) and KaTeX display overflow hooks are wired in
   `globals.css`.
+- `<canvas>` charts cannot use CSS variables. Read colours with
+  [`useChartTheme`](../v4/src/components/ui/use-chart-theme.ts), not `useTheme()`, which changes
+  before the new colours apply.
 
 ## Typography and layout shell
 
@@ -57,6 +62,22 @@ Every foreground/background pair meets WCAG AA contrast (≥ 4.5:1 for normal te
   ([`SiteHeader`](../v4/src/components/layout/site-header.tsx)) → `<main id="main">` → `<footer>`
   ([`SiteFooter`](../v4/src/components/layout/site-footer.tsx)).
 
+## Spacing
+
+| Where                                               | Space            |
+| --------------------------------------------------- | ---------------- |
+| Page sections (header, article, comments)           | `gap-6` (1.5rem) |
+| Items inside a component                            | `gap-2`–`gap-4`  |
+| Prose blocks: code, tables, images, charts, quotes  | 1.5rem           |
+| A Python cell and its output                        | 0.5rem           |
+| Above `h1` / `h2` / `h3` / `h4` in a post           | 3 / 2.5 / 2 / 1.5rem |
+
+- Space siblings with `flex flex-col gap-*`, not `space-y-*`. In Tailwind v4 `space-y-*` has zero
+  specificity, so any margin utility on a child, such as `m-0`, silently cancels it.
+- Give flex and grid children that hold a chart, table, or code `min-w-0`
+  (`minmax(0,1fr)` for grid columns). Without it they grow past their parent.
+- Wide content scrolls inside its own wrapper; the page never scrolls sideways.
+
 ## shadcn/ui components
 
 - Configured in [`v4/components.json`](../v4/components.json) (Tailwind v4 CSS-variables mode,
@@ -68,7 +89,9 @@ Every foreground/background pair meets WCAG AA contrast (≥ 4.5:1 for normal te
 
 - Design at `375px` first and verify down to `320px` with zero horizontal page scroll
   (`document.documentElement.scrollWidth <= window.innerWidth`).
-- Interactive controls use at least `44×44px` tap targets (`min-h-11`, `size-11`).
+- Interactive controls use at least `44×44px` tap targets (`min-h-11`, `size-11`). For controls that
+  must look smaller, such as tags, add the `tap-target` utility: it enlarges only the touch area.
+- Inputs use `text-base sm:text-sm`, because iOS zooms the page when a focused field is under 16px.
 - Never rely on hover-only interactions; labels remain visible or focus-accessible.
 - Keyboard focus indicators use `:focus-visible` outlines in `--ring` with `outline-offset: 2px`.
 - `@media (prefers-reduced-motion: reduce)` disables smooth scrolling and animations.

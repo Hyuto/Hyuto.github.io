@@ -12,7 +12,7 @@ function SheetOverlay({ className, ...props }: ComponentProps<typeof DialogPrimi
   return (
     <DialogPrimitive.Overlay
       data-slot="sheet-overlay"
-      className={cn("bg-heading-strong/50 fixed inset-0 z-50 backdrop-blur-[1px]", className)}
+      className={cn("bg-overlay/50 fixed inset-0 z-50 backdrop-blur-[1px]", className)}
       {...props}
     />
   );
@@ -31,6 +31,12 @@ export function SheetContent({
       <SheetOverlay />
       <DialogPrimitive.Content
         data-slot="sheet-content"
+        onOpenAutoFocus={(event) => {
+          // Focusing the first field would open the on-screen keyboard. The dialog itself still
+          // announces its title.
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+        }}
         className={cn(
           "border-border bg-popover text-popover-foreground fixed z-50 flex flex-col gap-4 p-5 font-sans shadow-lg outline-none",
           side === "bottom" &&
@@ -60,7 +66,7 @@ export function SheetTitle({ className, ...props }: ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-heading m-0 font-sans text-base font-bold", className)}
+      className={cn("text-heading font-sans text-base font-bold", className)}
       {...props}
     />
   );

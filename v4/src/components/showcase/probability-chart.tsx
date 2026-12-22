@@ -9,9 +9,9 @@ import {
   Tooltip,
   type ChartOptions,
 } from "chart.js";
-import { useTheme } from "next-themes";
 import { useMemo } from "react";
 import { Bar } from "react-chartjs-2";
+import { useChartTheme } from "@/components/ui/use-chart-theme";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
@@ -28,34 +28,7 @@ export function ProbabilityChart({
   datasetLabel = "Probability",
   heightClassName = "h-[280px]",
 }: ProbabilityChartProps) {
-  const { resolvedTheme } = useTheme();
-
-  const colors = useMemo(() => {
-    const isDark = resolvedTheme === "dark";
-    if (typeof window !== "undefined") {
-      const styles = getComputedStyle(document.documentElement);
-      const primary = styles.getPropertyValue("--primary").trim();
-      const foreground = styles.getPropertyValue("--foreground").trim();
-      const mutedForeground = styles.getPropertyValue("--muted-foreground").trim();
-      const border = styles.getPropertyValue("--border").trim();
-      if (primary && foreground && mutedForeground && border) {
-        return { primary, foreground, mutedForeground, border };
-      }
-    }
-    return isDark
-      ? {
-          primary: "#58a6ff",
-          foreground: "#d6dde6",
-          mutedForeground: "#9aa6b2",
-          border: "#2a3441",
-        }
-      : {
-          primary: "#005b99",
-          foreground: "#2e353f",
-          mutedForeground: "#4f5969",
-          border: "#d1dce5",
-        };
-  }, [resolvedTheme]);
+  const colors = useChartTheme();
 
   const data = useMemo(
     () => ({
@@ -101,7 +74,9 @@ export function ProbabilityChart({
   );
 
   return (
-    <div className={`border-border bg-background w-full rounded-md border p-3 ${heightClassName}`}>
+    <div
+      className={`border-border bg-background relative w-full min-w-0 rounded-md border p-3 ${heightClassName}`}
+    >
       <Bar data={data} options={options} aria-label={`${datasetLabel} bar chart`} />
     </div>
   );

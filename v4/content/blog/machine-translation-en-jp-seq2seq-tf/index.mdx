@@ -81,20 +81,22 @@ Here we use 55463 en-jp corpus from [ManyThings.org Bilingual Sentence Pairs](ht
 !unzip jpn-eng.zip
 ```
 
-    --2020-08-19 01:52:31--  http://www.manythings.org/anki/jpn-eng.zip
-    Resolving www.manythings.org (www.manythings.org)... 104.24.109.196, 104.24.108.196, 172.67.173.198, ...
-    Connecting to www.manythings.org (www.manythings.org)|104.24.109.196|:80... connected.
-    HTTP request sent, awaiting response... 200 OK
-    Length: 2303148 (2.2M) [application/zip]
-    Saving to: ‘jpn-eng.zip’
+```output
+--2020-08-19 01:52:31--  http://www.manythings.org/anki/jpn-eng.zip
+Resolving www.manythings.org (www.manythings.org)... 104.24.109.196, 104.24.108.196, 172.67.173.198, ...
+Connecting to www.manythings.org (www.manythings.org)|104.24.109.196|:80... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 2303148 (2.2M) [application/zip]
+Saving to: ‘jpn-eng.zip’
 
-    jpn-eng.zip         100%[===================>]   2.20M  9.70MB/s    in 0.2s
+jpn-eng.zip         100%[===================>]   2.20M  9.70MB/s    in 0.2s
 
-    2020-08-19 01:52:32 (9.70 MB/s) - ‘jpn-eng.zip’ saved [2303148/2303148]
+2020-08-19 01:52:32 (9.70 MB/s) - ‘jpn-eng.zip’ saved [2303148/2303148]
 
-    Archive:  jpn-eng.zip
-      inflating: jpn.txt
-      inflating: _about.txt
+Archive:  jpn-eng.zip
+  inflating: jpn.txt
+  inflating: _about.txt
+```
 
 Load data to memory.
 
@@ -108,7 +110,9 @@ f1.close()
 print(f'Loaded {len(data)} Sentences')
 ```
 
-    Loaded 53594 Sentences
+```output
+Loaded 53594 Sentences
+```
 
 ## Text Preprocessing
 
@@ -232,7 +236,9 @@ sample_text = 'ここで私は英語で話している'
           if word != ' '])
 ```
 
-    'ここ で 私 は 英語 で 話し て いる'
+```output
+'ここ で 私 は 英語 で 話し て いる'
+```
 
 ```python
 # Apply to Japanese Sentences
@@ -250,7 +256,9 @@ print(f"Splitting to {len(eng_train)} Train data and \
 {len(eng_test)} Test data")
 ```
 
-    Splitting to 51450 Train data and 2144 Test data
+```output
+Splitting to 51450 Train data and 2144 Test data
+```
 
 ### Add BOS and EOS
 
@@ -284,8 +292,10 @@ print(f'English vocab size   :', len(en_tokenizer.word_index) - 3)
 print(f'Japanese vocab size  :', len(jp_tokenizer.word_index) - 3)
 ```
 
-    English vocab size   : 9646
-    Japanese vocab size  : 14403
+```output
+English vocab size   : 9646
+Japanese vocab size  : 14403
+```
 
 ## Word Cloud
 
@@ -301,51 +311,53 @@ Font : [Google Noto Fonts](https://www.google.com/get/noto/) -> Noto Sans CJK JP
 !unzip NotoSansCJKjp-hinted.zip -d ./font
 ```
 
-    --2020-08-19 01:53:52--  https://noto-website-2.storage.googleapis.com/pkgs/NotoSansCJKjp-hinted.zip
-    Resolving noto-website-2.storage.googleapis.com (noto-website-2.storage.googleapis.com)... 172.217.204.128, 2607:f8b0:400c:c15::80
-    Connecting to noto-website-2.storage.googleapis.com (noto-website-2.storage.googleapis.com)|172.217.204.128|:443... connected.
-    HTTP request sent, awaiting response... 200 OK
-    Length: 121096772 (115M) [application/zip]
-    Saving to: ‘NotoSansCJKjp-hinted.zip’
+```output
+--2020-08-19 01:53:52--  https://noto-website-2.storage.googleapis.com/pkgs/NotoSansCJKjp-hinted.zip
+Resolving noto-website-2.storage.googleapis.com (noto-website-2.storage.googleapis.com)... 172.217.204.128, 2607:f8b0:400c:c15::80
+Connecting to noto-website-2.storage.googleapis.com (noto-website-2.storage.googleapis.com)|172.217.204.128|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 121096772 (115M) [application/zip]
+Saving to: ‘NotoSansCJKjp-hinted.zip’
 
-    NotoSansCJKjp-hinte 100%[===================>] 115.49M  53.3MB/s    in 2.2s
+NotoSansCJKjp-hinte 100%[===================>] 115.49M  53.3MB/s    in 2.2s
 
-    2020-08-19 01:53:54 (53.3 MB/s) - ‘NotoSansCJKjp-hinted.zip’ saved [121096772/121096772]
+2020-08-19 01:53:54 (53.3 MB/s) - ‘NotoSansCJKjp-hinted.zip’ saved [121096772/121096772]
 
-    --2020-08-19 01:53:55--  https://raw.githubusercontent.com/Hyuto/NMT-TF-Seq2seq-EN-JP/master/Japan.jpg
-    Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 151.101.200.133
-    Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|151.101.200.133|:443... connected.
-    HTTP request sent, awaiting response... 200 OK
-    Length: 3976 (3.9K) [image/jpeg]
-    Saving to: ‘Japan.jpg’
+--2020-08-19 01:53:55--  https://raw.githubusercontent.com/Hyuto/NMT-TF-Seq2seq-EN-JP/master/Japan.jpg
+Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 151.101.200.133
+Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|151.101.200.133|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 3976 (3.9K) [image/jpeg]
+Saving to: ‘Japan.jpg’
 
-    Japan.jpg           100%[===================>]   3.88K  --.-KB/s    in 0s
+Japan.jpg           100%[===================>]   3.88K  --.-KB/s    in 0s
 
-    2020-08-19 01:53:55 (46.7 MB/s) - ‘Japan.jpg’ saved [3976/3976]
+2020-08-19 01:53:55 (46.7 MB/s) - ‘Japan.jpg’ saved [3976/3976]
 
-    --2020-08-19 01:53:56--  https://raw.githubusercontent.com/Hyuto/NMT-TF-Seq2seq-EN-JP/master/English.png
-    Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 151.101.200.133
-    Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|151.101.200.133|:443... connected.
-    HTTP request sent, awaiting response... 200 OK
-    Length: 303684 (297K) [image/png]
-    Saving to: ‘English.png’
+--2020-08-19 01:53:56--  https://raw.githubusercontent.com/Hyuto/NMT-TF-Seq2seq-EN-JP/master/English.png
+Resolving raw.githubusercontent.com (raw.githubusercontent.com)... 151.101.200.133
+Connecting to raw.githubusercontent.com (raw.githubusercontent.com)|151.101.200.133|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 303684 (297K) [image/png]
+Saving to: ‘English.png’
 
-    English.png         100%[===================>] 296.57K  --.-KB/s    in 0.1s
+English.png         100%[===================>] 296.57K  --.-KB/s    in 0.1s
 
-    2020-08-19 01:53:56 (2.18 MB/s) - ‘English.png’ saved [303684/303684]
+2020-08-19 01:53:56 (2.18 MB/s) - ‘English.png’ saved [303684/303684]
 
-    Archive:  NotoSansCJKjp-hinted.zip
-      inflating: ./font/LICENSE_OFL.txt
-      inflating: ./font/NotoSansCJKjp-Black.otf
-      inflating: ./font/NotoSansCJKjp-Bold.otf
-      inflating: ./font/NotoSansCJKjp-DemiLight.otf
-      inflating: ./font/NotoSansCJKjp-Light.otf
-      inflating: ./font/NotoSansCJKjp-Medium.otf
-      inflating: ./font/NotoSansCJKjp-Regular.otf
-      inflating: ./font/NotoSansCJKjp-Thin.otf
-      inflating: ./font/NotoSansMonoCJKjp-Bold.otf
-      inflating: ./font/NotoSansMonoCJKjp-Regular.otf
-      inflating: ./font/README
+Archive:  NotoSansCJKjp-hinted.zip
+  inflating: ./font/LICENSE_OFL.txt
+  inflating: ./font/NotoSansCJKjp-Black.otf
+  inflating: ./font/NotoSansCJKjp-Bold.otf
+  inflating: ./font/NotoSansCJKjp-DemiLight.otf
+  inflating: ./font/NotoSansCJKjp-Light.otf
+  inflating: ./font/NotoSansCJKjp-Medium.otf
+  inflating: ./font/NotoSansCJKjp-Regular.otf
+  inflating: ./font/NotoSansCJKjp-Thin.otf
+  inflating: ./font/NotoSansMonoCJKjp-Bold.otf
+  inflating: ./font/NotoSansMonoCJKjp-Regular.otf
+  inflating: ./font/README
+```
 
 ```python
 from wordcloud import WordCloud, ImageColorGenerator
@@ -453,8 +465,10 @@ print(f'Maximum length of English sequences is  {max_en}')
 print(f'Maximum length of Japanese sequences is {max_jp}')
 ```
 
-    Maximum length of English sequences is  49
-    Maximum length of Japanese sequences is 54
+```output
+Maximum length of English sequences is  49
+Maximum length of Japanese sequences is 54
+```
 
 ```python
 # Padding Sequences
@@ -880,7 +894,7 @@ encoderNetwork.load_weights('encoderNetwork')
 decoderNetwork.load_weights('decoderNetwork')
 ```
 
-```text
+```output
 <tensorflow.python.training.tracking.util.CheckpointLoadStatus at 0x7fb3601083d0>
 ```
 
@@ -897,87 +911,89 @@ for i in range(7,16):
     print(''.ljust(60, '-'))
 ```
 
-    English Sentence:
-    in september there are just a few people here and there on the beach
+```output
+English Sentence:
+in september there are just a few people here and there on the beach
 
-    Japanese Translation:
-    ９ 時 に は ここ に 他 の 人 が 住ん で い ない 人 が その ビーチ で 他 の 人達 が 残り の もと を あちら に 建設 見 た
+Japanese Translation:
+９ 時 に は ここ に 他 の 人 が 住ん で い ない 人 が その ビーチ で 他 の 人達 が 残り の もと を あちら に 建設 見 た
 
-    Japanese Reference:
-    ９月 の 海 は 人 が まばら だ ね
-    ------------------------------------------------------------
-    English Sentence:
-    while you are young you should read a lot
+Japanese Reference:
+９月 の 海 は 人 が まばら だ ね
+------------------------------------------------------------
+English Sentence:
+while you are young you should read a lot
 
-    Japanese Translation:
-    若い 頃 は 読み 終わっ たら いい よ
+Japanese Translation:
+若い 頃 は 読み 終わっ たら いい よ
 
-    Japanese Reference:
-    若い うち に たくさん の 本 を 読む べき だ
-    ------------------------------------------------------------
-    English Sentence:
-    here i come
+Japanese Reference:
+若い うち に たくさん の 本 を 読む べき だ
+------------------------------------------------------------
+English Sentence:
+here i come
 
-    Japanese Translation:
-    ここ に 来 た の
+Japanese Translation:
+ここ に 来 た の
 
-    Japanese Reference:
-    いま 行き ます
-    ------------------------------------------------------------
-    English Sentence:
-    once you have decided when you will be coming let me know
+Japanese Reference:
+いま 行き ます
+------------------------------------------------------------
+English Sentence:
+once you have decided when you will be coming let me know
 
-    Japanese Translation:
-    来る か 君 に は 連絡 を 言っ て き た よ
+Japanese Translation:
+来る か 君 に は 連絡 を 言っ て き た よ
 
-    Japanese Reference:
-    いつ 来る か 決まっ たら 教え て
-    ------------------------------------------------------------
-    English Sentence:
-    he jumped on the train
+Japanese Reference:
+いつ 来る か 決まっ たら 教え て
+------------------------------------------------------------
+English Sentence:
+he jumped on the train
 
-    Japanese Translation:
-    彼 は 電車 に 旗 を 飛び越え た
+Japanese Translation:
+彼 は 電車 に 旗 を 飛び越え た
 
-    Japanese Reference:
-    彼 は 電車 に 飛び乗っ た
-    ------------------------------------------------------------
-    English Sentence:
-    he passed away yesterday
+Japanese Reference:
+彼 は 電車 に 飛び乗っ た
+------------------------------------------------------------
+English Sentence:
+he passed away yesterday
 
-    Japanese Translation:
-    彼 は 昨日 亡くなっ た
+Japanese Translation:
+彼 は 昨日 亡くなっ た
 
-    Japanese Reference:
-    彼 は 昨日 お 亡くなり に なり まし た
-    ------------------------------------------------------------
-    English Sentence:
-    i had no other choice
+Japanese Reference:
+彼 は 昨日 お 亡くなり に なり まし た
+------------------------------------------------------------
+English Sentence:
+i had no other choice
 
-    Japanese Translation:
-    他 に 選択肢 が なかっ た
+Japanese Translation:
+他 に 選択肢 が なかっ た
 
-    Japanese Reference:
-    他 に 手 が なかっ た の だ
-    ------------------------------------------------------------
-    English Sentence:
-    are you good at bowling
+Japanese Reference:
+他 に 手 が なかっ た の だ
+------------------------------------------------------------
+English Sentence:
+are you good at bowling
 
-    Japanese Translation:
-    ボーリング は 得意 です か
+Japanese Translation:
+ボーリング は 得意 です か
 
-    Japanese Reference:
-    ボウリング は 得意
-    ------------------------------------------------------------
-    English Sentence:
-    it is strange that you do not know anything about that matter
+Japanese Reference:
+ボウリング は 得意
+------------------------------------------------------------
+English Sentence:
+it is strange that you do not know anything about that matter
 
-    Japanese Translation:
-    それ について 何 も 知ら ない こと が ない という こと は 変 だ
+Japanese Translation:
+それ について 何 も 知ら ない こと が ない という こと は 変 だ
 
-    Japanese Reference:
-    あなた が その こと について 何 も 知ら ない の は 変 だ
-    ------------------------------------------------------------
+Japanese Reference:
+あなた が その こと について 何 も 知ら ない の は 変 だ
+------------------------------------------------------------
+```
 
 ## Test with Some Raw Input
 
@@ -1006,51 +1022,53 @@ for i in range(len(raw_input)):
     print(''.ljust(60, '-'))
 ```
 
-    English Sentence:
-    i love you
+```output
+English Sentence:
+i love you
 
-    Japanese Translation:
-    愛し てる よ
+Japanese Translation:
+愛し てる よ
 
-    English Translation from prediction [GoogleTranslate]:
-    I love you
-    ------------------------------------------------------------
-    English Sentence:
-    i am sorry
+English Translation from prediction [GoogleTranslate]:
+I love you
+------------------------------------------------------------
+English Sentence:
+i am sorry
 
-    Japanese Translation:
-    すみません
+Japanese Translation:
+すみません
 
-    English Translation from prediction [GoogleTranslate]:
-    Excuse me
-    ------------------------------------------------------------
-    English Sentence:
-    hello
+English Translation from prediction [GoogleTranslate]:
+Excuse me
+------------------------------------------------------------
+English Sentence:
+hello
 
-    Japanese Translation:
-    もしもし
+Japanese Translation:
+もしもし
 
-    English Translation from prediction [GoogleTranslate]:
-    Hello
-    ------------------------------------------------------------
-    English Sentence:
-    thank you
+English Translation from prediction [GoogleTranslate]:
+Hello
+------------------------------------------------------------
+English Sentence:
+thank you
 
-    Japanese Translation:
-    ありがとう ござい ます
+Japanese Translation:
+ありがとう ござい ます
 
-    English Translation from prediction [GoogleTranslate]:
-    Thank you
-    ------------------------------------------------------------
-    English Sentence:
-    is there something i can help?
+English Translation from prediction [GoogleTranslate]:
+Thank you
+------------------------------------------------------------
+English Sentence:
+is there something i can help?
 
-    Japanese Translation:
-    何 か 手伝える もの が ある の
+Japanese Translation:
+何 か 手伝える もの が ある の
 
-    English Translation from prediction [GoogleTranslate]:
-    There is something to help
-    ------------------------------------------------------------
+English Translation from prediction [GoogleTranslate]:
+There is something to help
+------------------------------------------------------------
+```
 
 ```python
 import pickle

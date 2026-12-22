@@ -22,16 +22,16 @@ export function PostView({ post, previous, next }: PostViewProps) {
   const jsonLd = serializeJsonLd(buildBlogPostingJsonLd(post));
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <ScrollToTop />
 
-      <article lang={post.locale} className="space-y-6">
-        <header className="space-y-3">
-          <h1 className="text-heading-strong m-0 font-sans text-[2.074rem] leading-[1.15] font-black tracking-tight sm:text-[2.488rem]">
+      <article lang={post.locale} className="flex flex-col gap-6">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-heading-strong font-sans text-[2.074rem] leading-[1.15] font-black tracking-tight sm:text-[2.488rem]">
             {post.title}
           </h1>
-          <p className="text-muted-foreground m-0 font-sans text-sm sm:text-base">
+          <p className="text-muted-foreground font-sans text-sm sm:text-base">
             <time dateTime={post.date}>{formatPostDate(post.date)}</time>
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -48,14 +48,14 @@ export function PostView({ post, previous, next }: PostViewProps) {
         <MdxContent code={post.body} />
 
         {post.tags.length > 0 ? (
-          <div className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-1 pt-2 font-sans text-sm">
+          <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-2 font-sans text-sm">
             <Tag className="size-4 shrink-0" aria-hidden="true" />
             <span className="sr-only">Tags:</span>
             {post.tags.map((tag, index) => (
               <span key={tag} className="inline-flex items-center">
                 <Link
                   href={`/?tags=${encodeURIComponent(tag)}`}
-                  className="text-primary decoration-primary/60 hover:decoration-primary underline underline-offset-4"
+                  className="tap-target text-primary decoration-primary/60 hover:decoration-primary underline underline-offset-4"
                 >
                   {tag}
                 </Link>

@@ -2,7 +2,14 @@
 
 import * as tf from "@tensorflow/tfjs";
 import { Camera, CameraOff, ImagePlus, RefreshCw, SlidersHorizontal, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type SyntheticEvent,
+} from "react";
 import { ModelLoader } from "@/components/showcase/model-loader";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -13,6 +20,17 @@ import { clearOverlayCanvas, renderDetectionBoxes } from "./lib/render-boxes";
 import { YoloSettingsPanel } from "./settings-panel";
 
 type ActiveSource = "none" | "image" | "webcam";
+
+function describeCameraError(err: unknown): string {
+  const name = err instanceof Error ? err.name : "";
+  if (name === "NotAllowedError") {
+    return "Camera access is blocked. Allow it in your browser settings, then try again.";
+  }
+  if (name === "NotFoundError") {
+    return "No camera was found on this device.";
+  }
+  return err instanceof Error ? err.message : "Could not open the camera.";
+}
 
 export function YoloV5App() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -40,6 +58,7 @@ export function YoloV5App() {
   const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
   const [activeSource, setActiveSource] = useState<ActiveSource>("none");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [aspectRatio, setAspectRatio] = useState(1);
   const [detectionCount, setDetectionCount] = useState<number | null>(null);
   const [desktopSettingsOpen, setDesktopSettingsOpen] = useState(false);
   const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
@@ -288,7 +307,7 @@ export function YoloV5App() {
       }
     } catch (err) {
       if (mountedRef.current) {
-        setRuntimeError(err instanceof Error ? err.message : "Could not access webcam permission.");
+        setRuntimeError(describeCameraError(err));
       }
     }
   }
@@ -304,11 +323,22 @@ export function YoloV5App() {
     setActiveSource("image");
   }
 
-  function handleImageLoad() {
+  function handleImageLoad(event: SyntheticEvent<HTMLImageElement>) {
+    const { naturalWidth, naturalHeight } = event.currentTarget;
+    if (naturalWidth > 0 && naturalHeight > 0) {
+      setAspectRatio(naturalWidth / naturalHeight);
+    }
     if (imageUrl) {
       URL.revokeObjectURL(imageUrl);
     }
     void detectCurrentImage();
+  }
+
+  function handleVideoResize(event: SyntheticEvent<HTMLVideoElement>) {
+    const { videoWidth, videoHeight } = event.currentTarget;
+    if (videoWidth > 0 && videoHeight > 0) {
+      setAspectRatio(videoWidth / videoHeight);
+    }
   }
 
   function handleModelChange(nextModel: YoloModelId) {
@@ -319,7 +349,7 @@ export function YoloV5App() {
   const isBusy = loadState.status !== "ready";
 
   return (
-    <div className="border-border bg-background relative space-y-5 rounded-lg border p-4 sm:p-6">
+    <div className="border-border bg-background relative flex flex-col gap-5 rounded-lg border p-4 sm:p-6">
       <ModelLoader
         visible={loadState.status === "loading"}
         progress={loadState.progress}
@@ -331,7 +361,7 @@ export function YoloV5App() {
           role="alert"
           className="border-destructive/40 bg-muted flex flex-col items-center gap-3 rounded-md border p-4 text-center font-sans text-sm"
         >
-          <p className="text-destructive m-0">Could not load model: {loadState.error}</p>
+          <p className="text-destructive">Could not load model: {loadState.error}</p>
           <Button
             type="button"
             variant="outline"
@@ -346,17 +376,22 @@ export function YoloV5App() {
 
       <div className="border-border bg-muted relative mx-auto flex min-h-[220px] w-full items-center justify-center overflow-hidden rounded-md border">
         {activeSource === "none" ? (
-          <p className="text-muted-foreground m-0 px-4 py-12 text-center font-sans text-sm">
+          <p className="text-muted-foreground px-4 py-12 text-center font-sans text-sm">
             Open a local image or start your webcam to detect objects.
           </p>
         ) : null}
 
-        <div className={activeSource === "none" ? "hidden" : "relative w-full"}>
+        {/* Tall media stops at 70% of the screen height, so the controls below stay in reach. */}
+        <div
+          className={activeSource === "none" ? "hidden" : "relative w-full"}
+          style={{ maxWidth: `calc(70svh * ${aspectRatio})` }}
+        >
           <video
             ref={videoRef}
             autoPlay
             playsInline
             muted
+            onResize={handleVideoResize}
             className={activeSource === "webcam" ? "block h-auto w-full" : "hidden"}
           />
           {imageUrl ? (
@@ -374,30 +409,30 @@ export function YoloV5App() {
             aria-label="Object detection bounding boxes overlay"
             className="pointer-events-none absolute inset-0 size-full"
           />
-          {activeSource === "image" ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label="Close local image"
-              onClick={closeLocalImage}
-              className="bg-popover/90 absolute top-2 right-2"
-            >
-              <X className="size-5" aria-hidden="true" />
-            </Button>
-          ) : null}
         </div>
+        {activeSource === "image" ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Close local image"
+            onClick={closeLocalImage}
+            className="bg-popover/90 absolute top-2 right-2"
+          >
+            <X className="size-5" aria-hidden="true" />
+          </Button>
+        ) : null}
       </div>
 
       {detectionCount !== null ? (
-        <p aria-live="polite" className="text-muted-foreground m-0 text-center font-sans text-sm">
+        <p aria-live="polite" className="text-muted-foreground text-center font-sans text-sm">
           Detected <strong className="text-heading">{detectionCount}</strong>{" "}
           {detectionCount === 1 ? "object" : "objects"} (threshold {threshold.toFixed(2)})
         </p>
       ) : null}
 
       {runtimeError ? (
-        <p role="alert" className="text-destructive m-0 text-center font-sans text-sm">
+        <p role="alert" className="text-destructive text-center font-sans text-sm">
           {runtimeError}
         </p>
       ) : null}
@@ -473,7 +508,7 @@ export function YoloV5App() {
               <SheetHeader>
                 <SheetTitle>Detection Settings</SheetTitle>
               </SheetHeader>
-              <div className="overflow-y-auto pr-1">
+              <div className="-mx-5 -mt-1 -mb-3 overflow-y-auto px-5 pt-1 pb-3">
                 <YoloSettingsPanel
                   threshold={threshold}
                   onThresholdChange={setThreshold}

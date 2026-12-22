@@ -77,7 +77,7 @@ export function TabbedImages({ children }: { children?: ReactNode }) {
                 width={image.width}
                 height={image.height}
                 loading="lazy"
-                className="border-border mx-auto block h-auto max-w-full rounded-md border sm:max-w-[630px]"
+                className="border-border bg-figure mx-auto block h-auto max-w-full rounded-md border"
               />
             </figure>
           </TabsContent>

@@ -112,8 +112,10 @@ print(f'Using Tensorflow Version       : {tf.__version__}')
 print(f'Google Cloud Storage Data Path : {GCS_PATH}')
 ```
 
-    Using Tensorflow Version       : 2.2.0
-    Google Cloud Storage Data Path : gs://kds-7a3b4bb00789754aa5925da7c7a9217df698684ced337b42a9790257
+```output
+Using Tensorflow Version       : 2.2.0
+Google Cloud Storage Data Path : gs://kds-7a3b4bb00789754aa5925da7c7a9217df698684ced337b42a9790257
+```
 
 ## Preprocessing Data
 
@@ -192,9 +194,11 @@ missing_train = check_missing(TRAIN_IMG)
 missing_train
 ```
 
-    [INFO] Missing 9 file
+```output
+[INFO] Missing 9 file
 
-    [48121, 275477, 343052, 367583, 555990, 697754, 697955, 742855, 743885]
+[48121, 275477, 343052, 367583, 555990, 697754, 697955, 742855, 743885]
+```
 
 ```python
 # Missing pada data TEST
@@ -202,9 +206,11 @@ missing_test = check_missing(TEST_IMG)
 missing_test
 ```
 
-    [INFO] Missing 2 file
+```output
+[INFO] Missing 2 file
 
-    [690192, 693499]
+[690192, 693499]
+```
 
 Terdapat 9 file gambar pada data train dan 2 file gambar pada data test yang hilang. Hal ini diduga
 karena nama file berbeda pada direktori gambar dengan nama file yang ada pada dataframe. Maka dari
@@ -501,8 +507,10 @@ FE.fit(train_text, train.label.values)
 FE_test.fit(test_text)
 ```
 
-    CPU times: user 6.09 s, sys: 18 ms, total: 6.11 s
-    Wall time: 6.11 s
+```output
+CPU times: user 6.09 s, sys: 18 ms, total: 6.11 s
+Wall time: 6.11 s
+```
 
 ```python
 FE.get_table('urls', return_prop = True)
@@ -522,7 +530,9 @@ FE.get_table('urls', return_prop = True)
 | corona-virus-map.com.exe.                         | 1.000000 | 0.000000 |         1 | 1.000000 |
 | https://sekolahnews.com/daftar-passing-grade-u... | 0.000000 | 1.000000 |         1 | 1.000000 |
 
-    85 rows × 5 columns
+```output
+85 rows × 5 columns
+```
 
 ```python
 FE.get_table('hashtags', return_prop = True)
@@ -542,7 +552,9 @@ FE.get_table('hashtags', return_prop = True)
 |   #sayapancasila   | 1.000000 | 0.000000 |         1 | 1.000000 |
 |   #sayaindonesia   | 1.000000 | 0.000000 |         1 | 1.000000 |
 
-    356 rows × 5 columns
+```output
+356 rows × 5 columns
+```
 
 ```python
 FE.get_table('tags', return_prop = True)
@@ -562,7 +574,9 @@ FE.get_table('tags', return_prop = True)
 |  @ankertwiter  | 0.000000 | 1.000000 |         1 | 1.000000 |
 | @commuterline  | 0.000000 | 1.000000 |         1 | 1.000000 |
 
-    147 rows × 5 columns
+```output
+147 rows × 5 columns
+```
 
 ```python
 FE.get_table('emojis', return_prop = True)
@@ -582,7 +596,9 @@ FE.get_table('emojis', return_prop = True)
 |   😟   | 0.000000 | 1.000000 |         1 | 1.000000 |
 |   2⃣   | 0.000000 | 1.000000 |         1 | 1.000000 |
 
-    71 rows × 5 columns
+```output
+71 rows × 5 columns
+```
 
 Karena jumlah data yang cukup kecil dan sepertinya setiap feature memiliki informasi yang cukup
 berpengaruh terhadap kelasnya, kami memutuskan untuk tidak menghapus satupun feature yang ada.
@@ -735,7 +751,9 @@ count = CountVectorizer()
 count.fit(train_text)
 ```
 
-    CountVectorizer()
+```output
+CountVectorizer()
+```
 
 ```python
 # Vocabulary to DataFrame
@@ -854,24 +872,26 @@ for i in [0, 803, 1002]:
     print(''.rjust(80, '-'))
 ```
 
-    Actual :
-    pemakaian masker menyebabkan penyakit legionnaires a caller to a radio talk show recently shared that his wife was hospitalized n told she had covid n only a couple of days left to live . a doctor friend suggested she be tested for legionnaires disease because she wore the same mask every day all day long . turns out it was legionnaires disease from the moisture n bacteria in her mask . she was given antibiotics n within two days was better . what if these ‘spikes’ in covid are really something else due to ‘mask induced infections’ .??🤔🤔🤔
+```output
+Actual :
+pemakaian masker menyebabkan penyakit legionnaires a caller to a radio talk show recently shared that his wife was hospitalized n told she had covid n only a couple of days left to live . a doctor friend suggested she be tested for legionnaires disease because she wore the same mask every day all day long . turns out it was legionnaires disease from the moisture n bacteria in her mask . she was given antibiotics n within two days was better . what if these ‘spikes’ in covid are really something else due to ‘mask induced infections’ .??🤔🤔🤔
 
-    Preprocessed :
-    pemakaian masker menyebabkan penyakit legionnaires caller radio talk recently shared wife hospitalized told covid couple days left live doctor friend suggested tested legionnaires disease wore mask day day long turns legionnaires disease moisture bacteria mask given antibiotics days better spikes covid mask induced infections thinking face thinking face thinking face
-    --------------------------------------------------------------------------------
-    Actual :
-    kk dan nik anda bisa dipakai orang lain, waspadalah! bingung kan? speechless lah. . https://www.jpnn.com/kemenpan/news/kk-dan-nik-anda-bisa-dipakai-orang-lain-waspadalah?page=1
+Preprocessed :
+pemakaian masker menyebabkan penyakit legionnaires caller radio talk recently shared wife hospitalized told covid couple days left live doctor friend suggested tested legionnaires disease wore mask day day long turns legionnaires disease moisture bacteria mask given antibiotics days better spikes covid mask induced infections thinking face thinking face thinking face
+--------------------------------------------------------------------------------
+Actual :
+kk dan nik anda bisa dipakai orang lain, waspadalah! bingung kan? speechless lah. . https://www.jpnn.com/kemenpan/news/kk-dan-nik-anda-bisa-dipakai-orang-lain-waspadalah?page=1
 
-    Preprocessed :
-    kk nik dipakai orang waspadalah bingung speechless httpswwwjpnncomkemenpannewskkdannikandabisadipakaioranglainwaspadalahpage1
-    --------------------------------------------------------------------------------
-    Actual :
-    ini gunung dieng salatiga lihat baik2..ini bukan gn.fuji.di jepang…bukan juga pegunungan alpen di eropa…tapi ini gn.dieng salatiga…indonesia..suhu -9°c.
+Preprocessed :
+kk nik dipakai orang waspadalah bingung speechless httpswwwjpnncomkemenpannewskkdannikandabisadipakaioranglainwaspadalahpage1
+--------------------------------------------------------------------------------
+Actual :
+ini gunung dieng salatiga lihat baik2..ini bukan gn.fuji.di jepang…bukan juga pegunungan alpen di eropa…tapi ini gn.dieng salatiga…indonesia..suhu -9°c.
 
-    Preprocessed :
-    gunung dieng salatiga lihat gn fuji jepang pegunungan alpen eropa gn dieng salatiga indonesia suhu 9°c
-    --------------------------------------------------------------------------------
+Preprocessed :
+gunung dieng salatiga lihat gn fuji jepang pegunungan alpen eropa gn dieng salatiga indonesia suhu 9°c
+--------------------------------------------------------------------------------
+```
 
 ## Explorasi Data
 
@@ -881,7 +901,7 @@ Melakukan explorasi pada data untuk mendapatkan informasi - informasi lebih jauh
 train.info()
 ```
 
-```text
+```output
 <class 'pandas.core.frame.DataFrame'>
 RangeIndex: 4228 entries, 0 to 4227
 Data columns (total 8 columns):
@@ -1149,8 +1169,10 @@ AUTO = tf.data.experimental.AUTOTUNE
 print("REPLICAS: ", strategy.num_replicas_in_sync)
 ```
 
-    Running on TPU  grpc://10.0.0.2:8470
-    REPLICAS:  8
+```output
+Running on TPU  grpc://10.0.0.2:8470
+REPLICAS:  8
+```
 
 ## Pemodelan Data Gambar (EfficientNet)
 
@@ -1300,8 +1322,10 @@ with strategy.scope():
     model = Make_EfficientNet_model()
 ```
 
-    Downloading data from https://github.com/qubvel/efficientnet/releases/download/v0.0.1/efficientnet-b7_noisy-student_notop.h5
-    258072576/258068648 [==============================] - 4s 0us/step
+```output
+Downloading data from https://github.com/qubvel/efficientnet/releases/download/v0.0.1/efficientnet-b7_noisy-student_notop.h5
+258072576/258068648 [==============================] - 4s 0us/step
+```
 
 ### Training Model
 
@@ -1331,27 +1355,29 @@ history = model.fit(train_dataset, epochs = EPOCHS,
                     callbacks = [checkpoint])
 ```
 
-    [INFO] Fitting Model
-    Epoch 1/10
-    38/38 [==============================] - 164s 4s/step - loss: 0.4728 - accuracy: 0.7858 - val_loss: 1.0803 - val_accuracy: 0.7417
-    Epoch 2/10
-    38/38 [==============================] - 40s 1s/step - loss: 0.3696 - accuracy: 0.8329 - val_loss: 0.8951 - val_accuracy: 0.8142
-    Epoch 3/10
-    38/38 [==============================] - 35s 914ms/step - loss: 0.3544 - accuracy: 0.8454 - val_loss: 0.9107 - val_accuracy: 0.8063
-    Epoch 4/10
-    38/38 [==============================] - 40s 1s/step - loss: 0.3058 - accuracy: 0.8647 - val_loss: 0.6083 - val_accuracy: 0.8236
-    Epoch 5/10
-    38/38 [==============================] - 35s 915ms/step - loss: 0.3186 - accuracy: 0.8625 - val_loss: 0.5071 - val_accuracy: 0.8047
-    Epoch 6/10
-    38/38 [==============================] - 35s 916ms/step - loss: 0.2928 - accuracy: 0.8736 - val_loss: 0.5885 - val_accuracy: 0.8189
-    Epoch 7/10
-    38/38 [==============================] - 35s 915ms/step - loss: 0.2837 - accuracy: 0.8734 - val_loss: 1.2540 - val_accuracy: 0.6409
-    Epoch 8/10
-    38/38 [==============================] - 35s 915ms/step - loss: 0.2478 - accuracy: 0.8925 - val_loss: 0.7599 - val_accuracy: 0.8142
-    Epoch 9/10
-    38/38 [==============================] - 35s 915ms/step - loss: 0.2325 - accuracy: 0.9025 - val_loss: 0.6619 - val_accuracy: 0.7496
-    Epoch 10/10
-    38/38 [==============================] - 35s 914ms/step - loss: 0.2350 - accuracy: 0.8966 - val_loss: 0.6473 - val_accuracy: 0.7811
+```output
+[INFO] Fitting Model
+Epoch 1/10
+38/38 [==============================] - 164s 4s/step - loss: 0.4728 - accuracy: 0.7858 - val_loss: 1.0803 - val_accuracy: 0.7417
+Epoch 2/10
+38/38 [==============================] - 40s 1s/step - loss: 0.3696 - accuracy: 0.8329 - val_loss: 0.8951 - val_accuracy: 0.8142
+Epoch 3/10
+38/38 [==============================] - 35s 914ms/step - loss: 0.3544 - accuracy: 0.8454 - val_loss: 0.9107 - val_accuracy: 0.8063
+Epoch 4/10
+38/38 [==============================] - 40s 1s/step - loss: 0.3058 - accuracy: 0.8647 - val_loss: 0.6083 - val_accuracy: 0.8236
+Epoch 5/10
+38/38 [==============================] - 35s 915ms/step - loss: 0.3186 - accuracy: 0.8625 - val_loss: 0.5071 - val_accuracy: 0.8047
+Epoch 6/10
+38/38 [==============================] - 35s 916ms/step - loss: 0.2928 - accuracy: 0.8736 - val_loss: 0.5885 - val_accuracy: 0.8189
+Epoch 7/10
+38/38 [==============================] - 35s 915ms/step - loss: 0.2837 - accuracy: 0.8734 - val_loss: 1.2540 - val_accuracy: 0.6409
+Epoch 8/10
+38/38 [==============================] - 35s 915ms/step - loss: 0.2478 - accuracy: 0.8925 - val_loss: 0.7599 - val_accuracy: 0.8142
+Epoch 9/10
+38/38 [==============================] - 35s 915ms/step - loss: 0.2325 - accuracy: 0.9025 - val_loss: 0.6619 - val_accuracy: 0.7496
+Epoch 10/10
+38/38 [==============================] - 35s 914ms/step - loss: 0.2350 - accuracy: 0.8966 - val_loss: 0.6473 - val_accuracy: 0.7811
+```
 
 Meninjau `train history` pada model
 
@@ -1403,8 +1429,10 @@ print(f'Accuracy Valid Data : {accuracy_score(VAL_y, val_pred_classes)}')
 print(f'F1 Score Valid Data : {f1_score(VAL_y, val_pred_classes)}')
 ```
 
-    Accuracy Valid Data : 0.8299212598425196
-    F1 Score Valid Data : 0.9040852575488455
+```output
+Accuracy Valid Data : 0.8299212598425196
+F1 Score Valid Data : 0.9040852575488455
+```
 
 Confussion Matrix
 
@@ -1435,7 +1463,7 @@ K.clear_session()
 tf.tpu.experimental.initialize_tpu_system(tpu)
 ```
 
-```text
+```output
 <tensorflow.python.tpu.topology.Topology at 0x7ff9cb254190>
 ```
 
@@ -1491,17 +1519,19 @@ print('Token Type IDS : ')
 print(encode['token_type_ids'])
 ```
 
-    Actual :
-    jokowi ahok bagikan amplop berisi uang beras warga cilincing jokowi ikutan sembako amplop ahok cilincing
-    --------------------------------------------------------------------------------
-    Token IDS :
-    [3, 15071, 29708, 28939, 2688, 9155, 3709, 3714, 2111, 3167, 23190, 1010, 5398, 15071, 3821, 1487, 4461, 9745, 2688, 9155, 29708, 23190, 1010, 5398, 1]
-    --------------------------------------------------------------------------------
-    Attention Mask :
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-    --------------------------------------------------------------------------------
-    Token Type IDS :
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+```output
+Actual :
+jokowi ahok bagikan amplop berisi uang beras warga cilincing jokowi ikutan sembako amplop ahok cilincing
+--------------------------------------------------------------------------------
+Token IDS :
+[3, 15071, 29708, 28939, 2688, 9155, 3709, 3714, 2111, 3167, 23190, 1010, 5398, 15071, 3821, 1487, 4461, 9745, 2688, 9155, 29708, 23190, 1010, 5398, 1]
+--------------------------------------------------------------------------------
+Attention Mask :
+[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+--------------------------------------------------------------------------------
+Token Type IDS :
+[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+```
 
 ### Mengecek Sequence Terpanjang
 
@@ -1694,69 +1724,71 @@ for i in range(1, 11):
 print(f'[INFO] Done')
 ```
 
-    [INFO] Fold 3
-    Epoch 1/15
-    29/29 [==============================] - 51s 2s/step - loss: 0.6275 - accuracy: 0.7686 - val_loss: 0.4344 - val_accuracy: 0.8298
-    Epoch 2/15
-    29/29 [==============================] - 8s 277ms/step - loss: 0.4023 - accuracy: 0.8413 - val_loss: 0.4263 - val_accuracy: 0.8487
-    Epoch 3/15
-    29/29 [==============================] - 6s 199ms/step - loss: 0.3162 - accuracy: 0.8770 - val_loss: 0.4730 - val_accuracy: 0.8440
-    Epoch 4/15
-    29/29 [==============================] - 6s 200ms/step - loss: 0.2479 - accuracy: 0.9083 - val_loss: 0.5341 - val_accuracy: 0.7967
-    Epoch 5/15
-    29/29 [==============================] - 6s 202ms/step - loss: 0.1471 - accuracy: 0.9448 - val_loss: 0.5429 - val_accuracy: 0.8322
-    Epoch 6/15
-    29/29 [==============================] - 6s 201ms/step - loss: 0.0654 - accuracy: 0.9777 - val_loss: 0.7967 - val_accuracy: 0.8227
-    Epoch 7/15
-    29/29 [==============================] - 6s 203ms/step - loss: 0.0401 - accuracy: 0.9857 - val_loss: 0.8853 - val_accuracy: 0.8132
-    Epoch 8/15
-    29/29 [==============================] - 6s 201ms/step - loss: 0.0480 - accuracy: 0.9855 - val_loss: 0.8994 - val_accuracy: 0.8369
-    Epoch 9/15
-    29/29 [==============================] - 6s 200ms/step - loss: 0.0191 - accuracy: 0.9942 - val_loss: 0.9181 - val_accuracy: 0.8463
-    Epoch 10/15
-    29/29 [==============================] - 6s 204ms/step - loss: 0.0096 - accuracy: 0.9978 - val_loss: 1.0425 - val_accuracy: 0.8369
-    Epoch 11/15
-    29/29 [==============================] - 6s 198ms/step - loss: 0.0125 - accuracy: 0.9958 - val_loss: 1.0749 - val_accuracy: 0.8180
-    Epoch 12/15
-    29/29 [==============================] - 6s 200ms/step - loss: 0.0113 - accuracy: 0.9968 - val_loss: 1.2689 - val_accuracy: 0.8369
-    Epoch 13/15
-    29/29 [==============================] - 6s 201ms/step - loss: 0.0201 - accuracy: 0.9938 - val_loss: 1.1791 - val_accuracy: 0.8392
-    Epoch 14/15
-    29/29 [==============================] - 6s 198ms/step - loss: 0.0131 - accuracy: 0.9956 - val_loss: 1.2603 - val_accuracy: 0.8392
-    Epoch 15/15
-    29/29 [==============================] - 6s 202ms/step - loss: 0.0153 - accuracy: 0.9951 - val_loss: 1.2632 - val_accuracy: 0.8203
-    [INFO] Fold 6
-    Epoch 1/15
-    29/29 [==============================] - 26s 912ms/step - loss: 0.5667 - accuracy: 0.7853 - val_loss: 0.4016 - val_accuracy: 0.8463
-    Epoch 2/15
-    29/29 [==============================] - 6s 205ms/step - loss: 0.3648 - accuracy: 0.8605 - val_loss: 0.4023 - val_accuracy: 0.8369
-    Epoch 3/15
-    29/29 [==============================] - 27s 935ms/step - loss: 0.3321 - accuracy: 0.8733 - val_loss: 0.3992 - val_accuracy: 0.8463
-    Epoch 4/15
-    29/29 [==============================] - 6s 203ms/step - loss: 0.2438 - accuracy: 0.9075 - val_loss: 0.4846 - val_accuracy: 0.8203
-    Epoch 5/15
-    29/29 [==============================] - 6s 203ms/step - loss: 0.1393 - accuracy: 0.9533 - val_loss: 0.5838 - val_accuracy: 0.8227
-    Epoch 6/15
-    29/29 [==============================] - 6s 204ms/step - loss: 0.1016 - accuracy: 0.9617 - val_loss: 0.6281 - val_accuracy: 0.8109
-    Epoch 7/15
-    29/29 [==============================] - 6s 200ms/step - loss: 0.0481 - accuracy: 0.9834 - val_loss: 0.7427 - val_accuracy: 0.8180
-    Epoch 8/15
-    29/29 [==============================] - 6s 201ms/step - loss: 0.0360 - accuracy: 0.9875 - val_loss: 0.7745 - val_accuracy: 0.8227
-    Epoch 9/15
-    29/29 [==============================] - 6s 202ms/step - loss: 0.0177 - accuracy: 0.9957 - val_loss: 0.8515 - val_accuracy: 0.8014
-    Epoch 10/15
-    29/29 [==============================] - 6s 203ms/step - loss: 0.0098 - accuracy: 0.9959 - val_loss: 0.9747 - val_accuracy: 0.8156
-    Epoch 11/15
-    29/29 [==============================] - 6s 205ms/step - loss: 0.0054 - accuracy: 0.9981 - val_loss: 1.0571 - val_accuracy: 0.8274
-    Epoch 12/15
-    29/29 [==============================] - 6s 202ms/step - loss: 0.0064 - accuracy: 0.9986 - val_loss: 1.1008 - val_accuracy: 0.8440
-    Epoch 13/15
-    29/29 [==============================] - 6s 205ms/step - loss: 0.0073 - accuracy: 0.9975 - val_loss: 1.0765 - val_accuracy: 0.8274
-    Epoch 14/15
-    29/29 [==============================] - 6s 205ms/step - loss: 0.0099 - accuracy: 0.9970 - val_loss: 1.0959 - val_accuracy: 0.8392
-    Epoch 15/15
-    29/29 [==============================] - 6s 204ms/step - loss: 0.0075 - accuracy: 0.9976 - val_loss: 1.0887 - val_accuracy: 0.8251
-    [INFO] Done
+```output
+[INFO] Fold 3
+Epoch 1/15
+29/29 [==============================] - 51s 2s/step - loss: 0.6275 - accuracy: 0.7686 - val_loss: 0.4344 - val_accuracy: 0.8298
+Epoch 2/15
+29/29 [==============================] - 8s 277ms/step - loss: 0.4023 - accuracy: 0.8413 - val_loss: 0.4263 - val_accuracy: 0.8487
+Epoch 3/15
+29/29 [==============================] - 6s 199ms/step - loss: 0.3162 - accuracy: 0.8770 - val_loss: 0.4730 - val_accuracy: 0.8440
+Epoch 4/15
+29/29 [==============================] - 6s 200ms/step - loss: 0.2479 - accuracy: 0.9083 - val_loss: 0.5341 - val_accuracy: 0.7967
+Epoch 5/15
+29/29 [==============================] - 6s 202ms/step - loss: 0.1471 - accuracy: 0.9448 - val_loss: 0.5429 - val_accuracy: 0.8322
+Epoch 6/15
+29/29 [==============================] - 6s 201ms/step - loss: 0.0654 - accuracy: 0.9777 - val_loss: 0.7967 - val_accuracy: 0.8227
+Epoch 7/15
+29/29 [==============================] - 6s 203ms/step - loss: 0.0401 - accuracy: 0.9857 - val_loss: 0.8853 - val_accuracy: 0.8132
+Epoch 8/15
+29/29 [==============================] - 6s 201ms/step - loss: 0.0480 - accuracy: 0.9855 - val_loss: 0.8994 - val_accuracy: 0.8369
+Epoch 9/15
+29/29 [==============================] - 6s 200ms/step - loss: 0.0191 - accuracy: 0.9942 - val_loss: 0.9181 - val_accuracy: 0.8463
+Epoch 10/15
+29/29 [==============================] - 6s 204ms/step - loss: 0.0096 - accuracy: 0.9978 - val_loss: 1.0425 - val_accuracy: 0.8369
+Epoch 11/15
+29/29 [==============================] - 6s 198ms/step - loss: 0.0125 - accuracy: 0.9958 - val_loss: 1.0749 - val_accuracy: 0.8180
+Epoch 12/15
+29/29 [==============================] - 6s 200ms/step - loss: 0.0113 - accuracy: 0.9968 - val_loss: 1.2689 - val_accuracy: 0.8369
+Epoch 13/15
+29/29 [==============================] - 6s 201ms/step - loss: 0.0201 - accuracy: 0.9938 - val_loss: 1.1791 - val_accuracy: 0.8392
+Epoch 14/15
+29/29 [==============================] - 6s 198ms/step - loss: 0.0131 - accuracy: 0.9956 - val_loss: 1.2603 - val_accuracy: 0.8392
+Epoch 15/15
+29/29 [==============================] - 6s 202ms/step - loss: 0.0153 - accuracy: 0.9951 - val_loss: 1.2632 - val_accuracy: 0.8203
+[INFO] Fold 6
+Epoch 1/15
+29/29 [==============================] - 26s 912ms/step - loss: 0.5667 - accuracy: 0.7853 - val_loss: 0.4016 - val_accuracy: 0.8463
+Epoch 2/15
+29/29 [==============================] - 6s 205ms/step - loss: 0.3648 - accuracy: 0.8605 - val_loss: 0.4023 - val_accuracy: 0.8369
+Epoch 3/15
+29/29 [==============================] - 27s 935ms/step - loss: 0.3321 - accuracy: 0.8733 - val_loss: 0.3992 - val_accuracy: 0.8463
+Epoch 4/15
+29/29 [==============================] - 6s 203ms/step - loss: 0.2438 - accuracy: 0.9075 - val_loss: 0.4846 - val_accuracy: 0.8203
+Epoch 5/15
+29/29 [==============================] - 6s 203ms/step - loss: 0.1393 - accuracy: 0.9533 - val_loss: 0.5838 - val_accuracy: 0.8227
+Epoch 6/15
+29/29 [==============================] - 6s 204ms/step - loss: 0.1016 - accuracy: 0.9617 - val_loss: 0.6281 - val_accuracy: 0.8109
+Epoch 7/15
+29/29 [==============================] - 6s 200ms/step - loss: 0.0481 - accuracy: 0.9834 - val_loss: 0.7427 - val_accuracy: 0.8180
+Epoch 8/15
+29/29 [==============================] - 6s 201ms/step - loss: 0.0360 - accuracy: 0.9875 - val_loss: 0.7745 - val_accuracy: 0.8227
+Epoch 9/15
+29/29 [==============================] - 6s 202ms/step - loss: 0.0177 - accuracy: 0.9957 - val_loss: 0.8515 - val_accuracy: 0.8014
+Epoch 10/15
+29/29 [==============================] - 6s 203ms/step - loss: 0.0098 - accuracy: 0.9959 - val_loss: 0.9747 - val_accuracy: 0.8156
+Epoch 11/15
+29/29 [==============================] - 6s 205ms/step - loss: 0.0054 - accuracy: 0.9981 - val_loss: 1.0571 - val_accuracy: 0.8274
+Epoch 12/15
+29/29 [==============================] - 6s 202ms/step - loss: 0.0064 - accuracy: 0.9986 - val_loss: 1.1008 - val_accuracy: 0.8440
+Epoch 13/15
+29/29 [==============================] - 6s 205ms/step - loss: 0.0073 - accuracy: 0.9975 - val_loss: 1.0765 - val_accuracy: 0.8274
+Epoch 14/15
+29/29 [==============================] - 6s 205ms/step - loss: 0.0099 - accuracy: 0.9970 - val_loss: 1.0959 - val_accuracy: 0.8392
+Epoch 15/15
+29/29 [==============================] - 6s 204ms/step - loss: 0.0075 - accuracy: 0.9976 - val_loss: 1.0887 - val_accuracy: 0.8251
+[INFO] Done
+```
 
 Meninjau `train history` pada model setiap `fold` - nya
 

@@ -9,33 +9,33 @@ interface PostNavProps {
 
 export function PostNav({ previous, next }: PostNavProps) {
   return (
-    <nav aria-label="Post navigation" className="space-y-4 font-sans text-sm">
+    <nav aria-label="Post navigation" className="flex flex-col gap-2 font-sans text-sm">
       {previous || next ? (
-        <ul className="m-0 flex list-none flex-col justify-between gap-4 p-0 sm:flex-row sm:items-start">
-          <li className="m-0 sm:max-w-[48%]">
-            {previous ? (
+        <ul className="flex list-none flex-col justify-between gap-4 p-0 sm:flex-row sm:items-start">
+          {previous ? (
+            <li className="max-w-[85%] sm:max-w-[48%]">
               <Link
                 href={previous.permalink}
                 rel="prev"
-                className="text-primary inline-flex items-start gap-2 no-underline hover:underline"
+                className="tap-target text-primary inline-flex items-start gap-2 no-underline hover:underline"
               >
                 <ArrowLeft className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>{previous.title}</span>
               </Link>
-            ) : null}
-          </li>
-          <li className="m-0 sm:ml-auto sm:max-w-[48%] sm:text-right">
-            {next ? (
+            </li>
+          ) : null}
+          {next ? (
+            <li className="ml-auto max-w-[85%] text-right sm:max-w-[48%]">
               <Link
                 href={next.permalink}
                 rel="next"
-                className="text-primary inline-flex items-start gap-2 no-underline hover:underline"
+                className="tap-target text-primary inline-flex items-start gap-2 no-underline hover:underline"
               >
                 <span>{next.title}</span>
                 <ArrowRight className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               </Link>
-            ) : null}
-          </li>
+            </li>
+          ) : null}
         </ul>
       ) : null}
 

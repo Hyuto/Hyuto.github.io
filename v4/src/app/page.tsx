@@ -24,7 +24,7 @@ export default function HomePage() {
   const entries = getAllEntries();
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-6">
       <Bio />
       <Separator />
       <EntryFilters entries={entries} />

@@ -57,6 +57,36 @@ test.describe("Showcase shells & accessibility", () => {
   }
 });
 
+test("Charts take the colours of the new theme as soon as it changes", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/showcase/digit-recognizer/");
+  const chart = page.getByRole("img", { name: "Probability bar chart" });
+  await expect(chart).toBeVisible();
+
+  /** Counts chart pixels painted in the current `--primary` colour (the legend swatch). */
+  const countPrimaryPixels = () =>
+    chart.evaluate((element) => {
+      const canvas = element as HTMLCanvasElement;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("The chart has no 2D context");
+      const hex = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
+      const [red, green, blue] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] === red && data[i + 1] === green && data[i + 2] === blue) count += 1;
+      }
+      return count;
+    });
+  await expect.poll(countPrimaryPixels).toBeGreaterThan(0);
+
+  for (const theme of ["Dark", "Light"]) {
+    await page.getByRole("button", { name: "Change color theme" }).click();
+    await page.getByRole("menuitemradio", { name: theme }).click();
+    await expect.poll(countPrimaryPixels).toBeGreaterThan(0);
+  }
+});
+
 test.describe("Showcase live inference @slow", () => {
   test("Digit Recognizer loads model, predicts a drawn digit, and clears cleanly @slow", async ({
     page,
@@ -101,6 +131,8 @@ test.describe("Showcase live inference @slow", () => {
   test("Sentiment Detector loads ONNX model, runs string-tensor inference, and resets @slow", async ({
     page,
   }) => {
+    // The ONNX runtime is a 30 MB download from a CDN.
+    test.setTimeout(120_000);
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
@@ -185,5 +217,41 @@ test.describe("Showcase live inference @slow", () => {
     await page.getByRole("button", { name: "Close local image" }).click();
     await expect(page.getByText(/^Detected \d+ object/)).toHaveCount(0);
     expect(consoleErrors).toEqual([]);
+  });
+
+  test("Sentiment Detector recovers with Retry after its runtime fails to download @slow", async ({
+    page,
+  }) => {
+    // The ONNX runtime is a 30 MB download from a CDN.
+    test.setTimeout(120_000);
+    await page.route(/\.wasm$/, (route) => route.abort());
+    await page.goto("/showcase/sa-corona/");
+    await expect(page.getByText(/^Could not load model/)).toBeVisible({ timeout: 45_000 });
+
+    await page.unroute(/\.wasm$/);
+    await page.getByRole("button", { name: "Retry" }).click();
+    await expect(page.getByLabel("Words")).toBeEnabled({ timeout: 45_000 });
+  });
+
+  test("YOLOv5 keeps its controls in reach with a very tall image @slow", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/showcase/yolov5-tfjs/");
+    await expect(page.getByRole("button", { name: "Open Local Image" })).toBeEnabled({
+      timeout: 45_000,
+    });
+
+    const tallImage = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="1800"><rect width="300" height="1800" fill="gray"/></svg>',
+    );
+    await page
+      .locator('input[type="file"]')
+      .setInputFiles({ name: "tall.svg", mimeType: "image/svg+xml", buffer: tallImage });
+    await expect(page.getByText(/^Detected \d+ object/)).toBeVisible({ timeout: 30_000 });
+
+    const image = page.getByAltText("Selected input for object detection");
+    const box = await image.boundingBox();
+    expect(box?.height).toBeGreaterThan(0);
+    expect(box?.height).toBeLessThanOrEqual(812 * 0.7 + 1);
   });
 });

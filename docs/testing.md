@@ -83,9 +83,17 @@ pnpm parity
 
 - Place E2E specs under `v4/tests/e2e/*.spec.ts`.
 - Verify both mobile (`375×812`) and desktop (`1280×720`) viewports, and both light and dark themes.
+- Add new routes to `ALL_ROUTES` in `quality.spec.ts`. It also checks, at 320, 375, 768, and 1280px,
+  that no element sticks out of its parent
+  ([`findEscapingElements`](../v4/tests/e2e/helpers/containment.ts)). A page-level overflow check
+  misses those, because a child can leave its card without making the page scroll.
 - Assert zero `console` errors, zero uncaught `pageerror` events, and no horizontal overflow
   (`document.documentElement.scrollWidth <= window.innerWidth`).
 - Use `AxeBuilder` from `@axe-core/playwright` to fail on any `serious` or `critical` accessibility
   violations.
+- Posts skip layout for blocks far below the screen (`content-visibility: auto`). Before measuring
+  them, scroll to the block or set `content-visibility: visible` in the test.
+- Google Analytics loads only on the live hostname, so previews and tests send no visits. A test that
+  opens that hostname must stub the Google hosts, as `seo.spec.ts` does.
 - Tag heavy ML model inference tests (added in phase 5) with `@slow` so fast CI checks can filter
   them if needed.

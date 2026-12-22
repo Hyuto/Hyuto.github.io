@@ -5,9 +5,9 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-border text-muted-foreground mt-10 border-t py-6 text-center text-sm">
+    <footer className="border-border text-muted-foreground mt-6 border-t py-6 text-center text-sm">
       <div className="flex flex-col items-center justify-center gap-3">
-        <p className="m-0 text-balance">
+        <p className="text-balance">
           <strong className="text-foreground font-bold">
             &copy; {year} {siteConfig.author.name.toLowerCase()}
           </strong>

@@ -11,9 +11,9 @@ import {
   Tooltip,
   type ChartOptions,
 } from "chart.js";
-import { useTheme } from "next-themes";
 import { useMemo } from "react";
 import { Bar, Pie } from "react-chartjs-2";
+import { useChartTheme } from "@/components/ui/use-chart-theme";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend);
 
@@ -175,38 +175,8 @@ const BAR_DATA = {
   ],
 };
 
-function useChartThemeColors() {
-  const { resolvedTheme } = useTheme();
-  return useMemo(() => {
-    const isDark = resolvedTheme === "dark";
-    if (typeof window !== "undefined") {
-      const styles = getComputedStyle(document.documentElement);
-      const heading = styles.getPropertyValue("--heading").trim();
-      const foreground = styles.getPropertyValue("--foreground").trim();
-      const mutedForeground = styles.getPropertyValue("--muted-foreground").trim();
-      const border = styles.getPropertyValue("--border").trim();
-      if (heading && foreground && mutedForeground && border) {
-        return { heading, foreground, mutedForeground, border };
-      }
-    }
-    return isDark
-      ? {
-          heading: "#f0f4f8",
-          foreground: "#d6dde6",
-          mutedForeground: "#9aa6b2",
-          border: "#2a3441",
-        }
-      : {
-          heading: "#1a202c",
-          foreground: "#2e353f",
-          mutedForeground: "#4f5969",
-          border: "#d1dce5",
-        };
-  }, [resolvedTheme]);
-}
-
 export function PieChartImpl() {
-  const colors = useChartThemeColors();
+  const colors = useChartTheme();
 
   const options = useMemo<ChartOptions<"pie">>(
     () => ({
@@ -231,7 +201,7 @@ export function PieChartImpl() {
 }
 
 export function BarChartImpl() {
-  const colors = useChartThemeColors();
+  const colors = useChartTheme();
 
   const options = useMemo<ChartOptions<"bar">>(
     () => ({

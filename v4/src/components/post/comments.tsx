@@ -17,7 +17,7 @@ export function Comments({ originalPermalink, originalTitle }: CommentsProps) {
   const { resolvedTheme } = useTheme();
 
   return (
-    <section aria-label="Comments" className="space-y-6">
+    <section aria-label="Comments" className="flex flex-col gap-6">
       <div className="flex justify-center">
         <Button
           type="button"

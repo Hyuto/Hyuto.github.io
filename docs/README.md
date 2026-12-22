@@ -17,6 +17,7 @@ the task needs them. (AI agents get a short local `AGENTS.md`, not committed, th
 | [content/translations.md](content/translations.md)                   | Adding or maintaining Indonesian/English post translations and localized showcases     |
 | [content/adding-a-showcase.md](content/adding-a-showcase.md)         | Building a new in-browser ML showcase with `ssr: false` and tensor/webcam cleanup      |
 | [plans/v4-migration.md](plans/v4-migration.md)                       | Implementing v4: handover doc with rules, specs, phases, parity checklist, progress log |
+| [plans/v4-ui-polish.md](plans/v4-ui-polish.md)                       | Fixing v4 spacing, overflow, notebook output, and mobile UI: audit findings and phases |
 | [legacy/v3.md](legacy/v3.md)                                         | Reading or (when asked) changing `v3-archived/`, or checking v3 behaviour for parity   |
 | [adr/0001-nextjs-static-export.md](adr/0001-nextjs-static-export.md) | Understanding why v4 uses Next.js App Router with static export                        |
 | [adr/0002-velite.md](adr/0002-velite.md)                             | Understanding why v4 uses Velite for typed MDX and co-located asset handling           |
