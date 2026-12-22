@@ -18,8 +18,8 @@ export function PostCard({ entry, activeLang = null, activeTags = [], onTagClick
   const activeTagSet = new Set(activeTags.map((tag) => tag.toLowerCase()));
 
   return (
-    <article className="space-y-2.5">
-      <header className="space-y-1.5">
+    <article className="flex flex-col gap-2">
+      <header className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           {entry.kind === "showcase" ? <Badge>Showcase</Badge> : null}
           {entry.locales.map((locale) => (
@@ -34,19 +34,20 @@ export function PostCard({ entry, activeLang = null, activeTags = [], onTagClick
             {formatPostDate(entry.date)}
           </time>
         </div>
-        <h2 className="m-0 font-sans text-[1.44rem] leading-[1.2] font-bold tracking-tight sm:text-[1.728rem]">
-          <Link href={display.url} className="text-primary no-underline hover:underline">
+        <h2 className="font-sans text-[1.44rem] leading-[1.2] font-bold tracking-tight sm:text-[1.728rem]">
+          <Link
+            href={display.url}
+            className="tap-target text-primary inline-block no-underline hover:underline"
+          >
             {display.title}
           </Link>
         </h2>
       </header>
 
-      <p className="text-foreground m-0 text-sm leading-relaxed sm:text-base">
-        {display.description}
-      </p>
+      <p className="text-foreground text-sm leading-relaxed sm:text-base">{display.description}</p>
 
       {entry.tags.length > 0 ? (
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-1 pt-0.5 font-sans text-xs">
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-2 font-sans text-xs">
           <Tag className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="sr-only">Tags:</span>
           {entry.tags.map((tag, index) => {
@@ -59,7 +60,7 @@ export function PostCard({ entry, activeLang = null, activeTags = [], onTagClick
                     onClick={() => onTagClick(tag)}
                     aria-pressed={isActive}
                     className={cn(
-                      "hover:text-primary cursor-pointer rounded-xs px-0.5 py-1 text-left transition-colors hover:underline",
+                      "tap-target hover:text-primary cursor-pointer rounded-xs px-0.5 py-1 text-left transition-colors hover:underline",
                       isActive ? "text-primary font-semibold underline" : "text-muted-foreground",
                     )}
                   >
@@ -68,7 +69,7 @@ export function PostCard({ entry, activeLang = null, activeTags = [], onTagClick
                 ) : (
                   <Link
                     href={`/?tags=${encodeURIComponent(tag)}`}
-                    className="text-muted-foreground hover:text-primary rounded-xs px-0.5 py-1 hover:underline"
+                    className="tap-target text-muted-foreground hover:text-primary rounded-xs px-0.5 py-1 hover:underline"
                   >
                     {tag}
                   </Link>

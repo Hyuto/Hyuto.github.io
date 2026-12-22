@@ -38,7 +38,7 @@ export function LanguageSwitcher({
             hrefLang={locale}
             aria-current={isCurrent ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-9 items-center rounded-md border px-3 py-1 font-medium no-underline transition-colors",
+              "inline-flex min-h-11 items-center rounded-md border px-3 py-1 font-medium no-underline transition-colors",
               isCurrent
                 ? "bg-badge text-badge-foreground border-transparent"
                 : "border-border bg-background text-foreground hover:bg-accent",

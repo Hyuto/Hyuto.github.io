@@ -117,7 +117,7 @@ export function EntryFilters({ entries }: { entries: readonly ContentEntry[] }) 
   const filteredEntries = filterEntries(entries, { tags, lang });
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <Suspense fallback={null}>
         <FilterQueryBridge onSync={handleSync} onRegister={handleRegister} />
       </Suspense>
@@ -180,7 +180,7 @@ export function EntryFilters({ entries }: { entries: readonly ContentEntry[] }) 
       {filteredEntries.length === 0 ? (
         <p className="text-muted-foreground py-10 text-center text-base">No blog posts.</p>
       ) : (
-        <ol className="m-0 list-none space-y-8 p-0">
+        <ol className="flex list-none flex-col gap-8 p-0">
           {filteredEntries.map((entry) => (
             <li key={`${entry.kind}:${entry.slug}`}>
               <PostCard
