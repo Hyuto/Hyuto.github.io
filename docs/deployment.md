@@ -40,7 +40,7 @@ Open `http://127.0.0.1:4173` and spot-check:
 - `/` (filters, `?tags=` URL state, All/ID/EN toggle, light/dark toggle)
 - `/blog/bdc-satria-data-2021/` and `/blog/bdc-satria-data-2021/en/` (language switcher, TOC, images)
 - `/blog/bdc-satria-data-2020/` (lazy charts on scroll, code blocks, KaTeX math)
-- `/about/` and `/CV_Wahyu.pdf`
+- `/about/` and `/CV_Wahyu.pdf`, `/about/id/` and `/CV_Wahyu_ID.pdf`
 - `/showcase/digit-recognizer/`, `/showcase/sa-corona/`, `/showcase/yolov5-tfjs/`
 - `/rss.xml`, `/id/rss.xml`, `/en/rss.xml`, `/sitemap.xml`, `/robots.txt`, `/404.html`
 

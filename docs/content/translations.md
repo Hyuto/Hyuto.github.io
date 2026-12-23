@@ -5,6 +5,9 @@ How Indonesian (`id`) and English (`en`) content works in `v4/`.
 ## Model
 
 - UI chrome (navigation, buttons, filters, footer, showcase controls) is **English only**.
+- The About page exists in both languages. Its text, labels, and resume links live in
+  `v4/src/config/about.ts`, and the resumes are `v4/public/CV_Wahyu.pdf` (`en`) and
+  `v4/public/CV_Wahyu_ID.pdf` (`id`). Update both languages together.
 - Blog posts and showcase metadata support **`id`** and **`en`** (lowercase ISO 639-1).
 - Every blog post has **one original** in `index.mdx` (its language comes from frontmatter `lang`)
   and **optional translations** in `index.<locale>.mdx` inside the same folder:
@@ -47,6 +50,7 @@ or `{ "en": "...", "id": "..." }` with at least one locale key for `title` and `
 | -------------------------- | ------------------------------------------------------------- |
 | `/blog/<slug>/`            | Original post (unchanged from v3)                             |
 | `/blog/<slug>/<locale>/`   | Translation (statically generated only when the file exists)  |
+| `/about/`, `/about/id/`    | About page in English and Indonesian                          |
 | `/?lang=<locale>`          | Home filtered to entries available in `<locale>`              |
 | `/rss.xml`                 | Originals + showcases                                         |
 | `/<locale>/rss.xml`        | All entries available in `<locale>`                           |
