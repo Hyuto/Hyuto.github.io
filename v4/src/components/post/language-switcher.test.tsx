@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { getPostLocaleUrl } from "@/i18n/hreflang";
 import { LanguageSwitcher } from "./language-switcher";
 
 afterEach(() => {
@@ -10,10 +11,10 @@ describe("LanguageSwitcher", () => {
   it("renders nothing when only one locale is available", () => {
     const { container } = render(
       <LanguageSwitcher
-        slug="cnn-keras-cv-0-996-tpu"
+        label="Post languages"
         currentLocale="en"
-        originalLocale="en"
         availableLocales={["en"]}
+        getHref={(locale) => getPostLocaleUrl("cnn-keras-cv-0-996-tpu", locale, "en")}
       />,
     );
 
@@ -23,10 +24,10 @@ describe("LanguageSwitcher", () => {
   it("renders language links with aria-current on the active version", () => {
     render(
       <LanguageSwitcher
-        slug="bdc-satria-data-2021"
+        label="Post languages"
         currentLocale="id"
-        originalLocale="id"
         availableLocales={["id", "en"]}
+        getHref={(locale) => getPostLocaleUrl("bdc-satria-data-2021", locale, "id")}
       />,
     );
 

@@ -8,6 +8,7 @@ import { LanguageSwitcher } from "@/components/post/language-switcher";
 import { PostNav } from "@/components/post/post-nav";
 import { TableOfContents } from "@/components/post/toc";
 import { Separator } from "@/components/ui/separator";
+import { getPostLocaleUrl } from "@/i18n/hreflang";
 import type { AdjacentPostLink, ResolvedPost } from "@/lib/content";
 import { formatPostDate } from "@/lib/date";
 import { buildBlogPostingJsonLd, serializeJsonLd } from "@/lib/json-ld";
@@ -36,10 +37,10 @@ export function PostView({ post, previous, next }: PostViewProps) {
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <LanguageSwitcher
-              slug={post.slug}
+              label="Post languages"
               currentLocale={post.locale}
-              originalLocale={post.originalLocale}
               availableLocales={post.availableLocales}
+              getHref={(locale) => getPostLocaleUrl(post.slug, locale, post.originalLocale)}
             />
             <TableOfContents items={post.toc} />
           </div>
