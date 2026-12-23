@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
-import { getPostLocaleUrl } from "@/i18n/hreflang";
+import { getAboutLocaleUrl, getPostLocaleUrl } from "@/i18n/hreflang";
+import { LOCALES } from "@/i18n/locales";
 import { getAllEntries, getPosts, getShowcases, getTranslations } from "@/lib/content";
 
 export const dynamic = "force-static";
@@ -9,6 +10,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const entries = getAllEntries();
   const latestDate = entries[0] ? new Date(entries[0].date) : new Date();
 
+  const aboutLanguages = Object.fromEntries(
+    LOCALES.map((locale) => [locale, `${siteConfig.url}${getAboutLocaleUrl(locale)}`]),
+  );
+
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: `${siteConfig.url}/`,
@@ -16,12 +21,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
-    {
-      url: `${siteConfig.url}/about/`,
+    ...LOCALES.map((locale) => ({
+      url: `${siteConfig.url}${getAboutLocaleUrl(locale)}`,
       lastModified: latestDate,
-      changeFrequency: "monthly",
+      changeFrequency: "monthly" as const,
       priority: 0.7,
-    },
+      alternates: { languages: aboutLanguages },
+    })),
   ];
 
   const blogPages: MetadataRoute.Sitemap = [];

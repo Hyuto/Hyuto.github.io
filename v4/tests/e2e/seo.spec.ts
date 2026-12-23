@@ -35,6 +35,7 @@ test.describe("Feeds, SEO metadata, and static manifests", () => {
     const sitemap = await sitemapRes.text();
     expect(sitemap).toContain("https://hyuto.github.io/");
     expect(sitemap).toContain("https://hyuto.github.io/about/");
+    expect(sitemap).toContain("https://hyuto.github.io/about/id/");
     expect(sitemap).toContain("https://hyuto.github.io/blog/bdc-satria-data-2021/en/");
     expect(sitemap).toContain("https://hyuto.github.io/showcase/yolov5-tfjs/");
 
