@@ -5,6 +5,7 @@ import { findEscapingElements } from "./helpers/containment";
 const ALL_ROUTES = [
   "/",
   "/about/",
+  "/about/id/",
   "/blog/bdc-satria-data-2020/",
   "/blog/bdc-satria-data-2021/",
   "/blog/bdc-satria-data-2021/en/",

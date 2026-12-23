@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getPost } from "@/lib/content";
-import { buildPostMetadata } from "./hreflang";
+import { buildAboutMetadata, buildPostMetadata } from "./hreflang";
 
 describe("buildPostMetadata", () => {
   it("builds canonical, hreflang alternates, and og:locale for original and translated posts", () => {
@@ -27,5 +27,22 @@ describe("buildPostMetadata", () => {
       en: "/blog/bdc-satria-data-2021/en/",
     });
     expect(translatedMeta.openGraph?.locale).toBe("en_US");
+  });
+});
+
+describe("buildAboutMetadata", () => {
+  it.each([
+    { locale: "en", canonical: "/about/", ogLocale: "en_US" },
+    { locale: "id", canonical: "/about/id/", ogLocale: "id_ID" },
+  ] as const)("builds canonical and hreflang alternates for $locale", (expected) => {
+    const metadata = buildAboutMetadata(expected.locale);
+
+    expect(metadata.alternates?.canonical).toBe(expected.canonical);
+    expect(metadata.alternates?.languages).toEqual({
+      "x-default": "/about/",
+      id: "/about/id/",
+      en: "/about/",
+    });
+    expect(metadata.openGraph?.locale).toBe(expected.ogLocale);
   });
 });

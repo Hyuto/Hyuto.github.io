@@ -31,6 +31,7 @@ const REQUIRED_V3_PATHS = [
 const NON_SHOWCASE_HTML = [
   "index.html",
   "about/index.html",
+  "about/id/index.html",
   "404.html",
   "blog/bdc-satria-data-2020/index.html",
   "blog/bdc-satria-data-2021/index.html",

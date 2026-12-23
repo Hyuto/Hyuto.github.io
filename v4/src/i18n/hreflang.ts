@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { ABOUT_CONTENT, ABOUT_ORIGINAL_LOCALE } from "@/config/about";
 import { siteConfig } from "@/config/site";
-import { OG_LOCALES, type Locale } from "@/i18n/locales";
+import { getOtherLocale, OG_LOCALES, type Locale } from "@/i18n/locales";
 import type { ResolvedPost } from "@/lib/content";
 
 export function getPostLocaleUrl(slug: string, locale: Locale, originalLocale: Locale): string {
@@ -43,6 +44,37 @@ export function buildPostMetadata(post: ResolvedPost): Metadata {
       card: "summary",
       title: post.title,
       description: post.description,
+    },
+  };
+}
+
+export function getAboutLocaleUrl(locale: Locale): string {
+  return locale === ABOUT_ORIGINAL_LOCALE ? "/about/" : `/about/${locale}/`;
+}
+
+export function buildAboutMetadata(locale: Locale): Metadata {
+  const { metaDescription } = ABOUT_CONTENT[locale];
+  const url = getAboutLocaleUrl(locale);
+
+  return {
+    title: siteConfig.author.name,
+    description: metaDescription,
+    alternates: {
+      canonical: url,
+      languages: {
+        "x-default": getAboutLocaleUrl(ABOUT_ORIGINAL_LOCALE),
+        id: getAboutLocaleUrl("id"),
+        en: getAboutLocaleUrl("en"),
+      },
+    },
+    openGraph: {
+      type: "profile",
+      url: `${siteConfig.url}${url}`,
+      title: `${siteConfig.author.name} | ${siteConfig.title}`,
+      description: metaDescription,
+      locale: OG_LOCALES[locale],
+      alternateLocale: OG_LOCALES[getOtherLocale(locale)],
+      siteName: siteConfig.title,
     },
   };
 }

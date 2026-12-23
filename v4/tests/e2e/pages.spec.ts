@@ -124,6 +124,30 @@ test.describe("Phase 4 pages & interactive flows", () => {
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   });
 
+  test("about page switches between English and Indonesian with a matching resume", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/about/");
+    await page.getByRole("link", { name: "Bahasa Indonesia" }).click();
+    await expect(page).toHaveURL(/\/about\/id\/$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Tentang Saya!" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Lihat CV saya" })).toHaveAttribute(
+      "href",
+      "/CV_Wahyu_ID.pdf",
+    );
+
+    await page.getByRole("link", { name: "English" }).click();
+    await expect(page).toHaveURL(/\/about\/$/);
+    await expect(page.getByRole("heading", { level: 1, name: "About Me!" })).toBeVisible();
+
+    for (const resume of ["/CV_Wahyu.pdf", "/CV_Wahyu_ID.pdf"]) {
+      const response = await request.get(resume);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("application/pdf");
+    }
+  });
+
   test("about page and 404 page pass accessibility and overflow checks in light & dark", async ({
     page,
   }) => {
